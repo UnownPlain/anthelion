@@ -129,83 +129,83 @@ url = "https://github.com/openai/codex/releases/download/rust-v0.166.0/codex-pac
 url_api = "https://api.github.com/repos/openai/codex/releases/assets/689710836"
 
 [[tools.infisical]]
-version = "0.45.14"
+version = "0.45.15"
 backend = "github:Infisical/cli"
 
 [tools.infisical.options]
 asset_pattern = "cli_{{ version }}_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{{ os(windows='zip', macos='tar.gz', linux='tar.gz') }}"
 
 [tools.infisical."platforms.linux-arm64"]
-checksum = "sha256:7e21226fed397501a2f0734450c9caf3087d99b10e9035a8a1cc71fe2141131a"
+checksum = "sha256:27ea82f984fd9ee7b771293e3acd0987449f09ce356bcd140851a7c92632da61"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073246"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659490"
 
 [tools.infisical."platforms.linux-arm64-musl"]
-checksum = "sha256:7e21226fed397501a2f0734450c9caf3087d99b10e9035a8a1cc71fe2141131a"
+checksum = "sha256:27ea82f984fd9ee7b771293e3acd0987449f09ce356bcd140851a7c92632da61"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073246"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659490"
 
 [tools.infisical."platforms.linux-x64"]
-checksum = "sha256:aee706dfee561432cf85ed4d33a2ab8d3576cec55a34e0ae92c2350f35929b1e"
+checksum = "sha256:5d9d97903c519445271a354fdc05607fde4a614064bae380b8c437e6a12568ab"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073334"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659480"
 
 [tools.infisical."platforms.linux-x64-baseline"]
-checksum = "sha256:aee706dfee561432cf85ed4d33a2ab8d3576cec55a34e0ae92c2350f35929b1e"
+checksum = "sha256:5d9d97903c519445271a354fdc05607fde4a614064bae380b8c437e6a12568ab"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073334"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659480"
 
 [tools.infisical."platforms.linux-x64-musl"]
-checksum = "sha256:aee706dfee561432cf85ed4d33a2ab8d3576cec55a34e0ae92c2350f35929b1e"
+checksum = "sha256:5d9d97903c519445271a354fdc05607fde4a614064bae380b8c437e6a12568ab"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073334"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659480"
 
 [tools.infisical."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:aee706dfee561432cf85ed4d33a2ab8d3576cec55a34e0ae92c2350f35929b1e"
+checksum = "sha256:5d9d97903c519445271a354fdc05607fde4a614064bae380b8c437e6a12568ab"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073334"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659480"
 
 [tools.infisical."platforms.macos-arm64"]
-checksum = "sha256:67a7f6147f40c2482ce8ca3e3344a087c69eb7d4642699b6eb9bb22beee6db3e"
+checksum = "sha256:4ff478c4e19452de6418e053f4158a8866d97ab6788470d4392fbe9d3f1377e5"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774059142"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795642410"
 
 [tools.infisical."platforms.macos-x64"]
-checksum = "sha256:3587350a5f4c0eb1a88fa5f2e45a2caa28226d602afd845cae7fbdb4b89a042a"
+checksum = "sha256:5dff1929ddbc779fd9e5892d6ec35438d2ba985bd6b7595913d9136bd4fea28f"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774059138"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795642415"
 
 [tools.infisical."platforms.macos-x64-baseline"]
-checksum = "sha256:3587350a5f4c0eb1a88fa5f2e45a2caa28226d602afd845cae7fbdb4b89a042a"
+checksum = "sha256:5dff1929ddbc779fd9e5892d6ec35438d2ba985bd6b7595913d9136bd4fea28f"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774059138"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795642415"
 
 [tools.infisical."platforms.windows-arm64"]
-checksum = "sha256:dc24a391423f9610784b6b7ac8d0ac13af9d80715721ed58e5cec0f6b5741708"
+checksum = "sha256:30528e8a2b3745e997ccb20cbca8c2191c739c12967de1e26e55468d2e24fde4"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_windows_arm64.zip"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073255"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_windows_arm64.zip"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659337"
 
 [tools.infisical."platforms.windows-x64"]
-checksum = "sha256:e6bfc76c983b748c260cca485896e6435e29c3a40aea83dfd0a90663e67b2ad0"
+checksum = "sha256:27dcf296e2ef29220aaedbe7278a05465c689bcf5be17f67fdbdb815d30440f8"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_windows_amd64.zip"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073335"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_windows_amd64.zip"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659481"
 
 [tools.infisical."platforms.windows-x64-baseline"]
-checksum = "sha256:e6bfc76c983b748c260cca485896e6435e29c3a40aea83dfd0a90663e67b2ad0"
+checksum = "sha256:27dcf296e2ef29220aaedbe7278a05465c689bcf5be17f67fdbdb815d30440f8"
 checksum_source = "mise-versions"
-url = "https://github.com/Infisical/cli/releases/download/v0.45.14/cli_0.45.14_windows_amd64.zip"
-url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/774073335"
+url = "https://github.com/Infisical/cli/releases/download/v0.45.15/cli_0.45.15_windows_amd64.zip"
+url_api = "https://api.github.com/repos/Infisical/cli/releases/assets/795659481"
 
 [[tools.jactionlint]]
 version = "2.6.0"
