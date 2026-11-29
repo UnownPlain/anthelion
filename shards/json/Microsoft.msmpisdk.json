@@ -3,6 +3,6 @@
 	"strategy": "ms-download-center",
 	"msDownloadCenter": {
 		"id": 105289,
-		"regex": "^msmpisdk\.msi$"
+		"regex": "^msmpisdk\\.msi$"
 	}
 }
