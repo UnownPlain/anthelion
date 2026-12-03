@@ -7,13 +7,16 @@ export default defineShard(async () => {
 		computer: {
 			Windows: {
 				version: string;
-				releases: Array<{ url: string }>;
+				releases: Array<{ build: string; url: string }>;
 			};
 		};
 	}>();
 
-	const version = releases.computer.Windows.version.split('-')[0];
-	const urls = () => [releases.computer.Windows.releases[1]?.url];
+	const windows = releases.computer.Windows;
+	const installer = windows.releases.find((release) => release.build === 'windows-x86_64');
+
+	const version = windows.version.split('-')[0];
+	const urls = () => [installer?.url];
 
 	return {
 		version,
