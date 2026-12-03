@@ -126,10 +126,36 @@ const redirectMatchSchema = z.object({
 		.describe('Maximum redirects to inspect per URL. Stops at the first matching Location header.'),
 });
 
-const sourceforgeSchema = z.object({
+const sourceforgeProjectFields = {
 	project: z.string().describe('SourceForge project slug (e.g. winscp).'),
-	file: z.string().describe('File name pattern with {version} placeholder.').optional(),
-});
+};
+
+const sourceforgeSchema = z.discriminatedUnion('method', [
+	z.strictObject({
+		...sourceforgeProjectFields,
+		method: z.literal('json').default('json').optional().describe('Read best_release.json.'),
+		platform: z
+			.enum(['windows', 'mac', 'linux'])
+			.default('windows')
+			.optional()
+			.describe('Platform whose default download is selected.'),
+		regex: z
+			.string()
+			.min(1)
+			.describe(
+				'Regex whose first capture or named "version" capture extracts the version from the download URL.',
+			),
+	}),
+	z.strictObject({
+		...sourceforgeProjectFields,
+		method: z
+			.literal('rss')
+			.describe('Select the greatest matching version from the project RSS feed.'),
+		file: z.string().describe('File name pattern with {version} placeholder.').optional(),
+	}),
+]);
+
+export type SourceForgeOptions = z.infer<typeof sourceforgeSchema>;
 
 const appInstallerSchema = z.object({
 	url: z

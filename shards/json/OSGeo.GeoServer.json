@@ -3,6 +3,7 @@
 	"strategy": "sourceforge",
 	"sourceforge": {
 		"project": "geoserver",
+		"method": "rss",
 		"file": "GeoServer-{version}-winsetup.exe"
 	},
 	"urls": [

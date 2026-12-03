@@ -3,7 +3,7 @@
 	"strategy": "sourceforge",
 	"sourceforge": {
 		"project": "swig",
-		"file": "swigwin-{version}.zip"
+		"regex": "/swigwin-(\\d+(?:\\.\\d+)+)\\.zip(?:[?#]|$)"
 	},
 	"urls": [
 		{

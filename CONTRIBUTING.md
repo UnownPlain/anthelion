@@ -537,13 +537,18 @@ each link in `redirectMatch.url`:
 	"strategy": "sourceforge",
 	"sourceforge": {
 		"project": "example",
-		"file": "example-{version}-setup.exe"
+		"regex": "/example-(\\d+(?:\\.\\d+)+)-setup\\.exe(?:[?#]|$)"
 	},
 	"urls": ["https://prdownloads.sourceforge.net/example/example-{version}-setup.exe"]
 }
 ```
 
-The optional `file` pattern narrows the project feed when it contains unrelated downloads.
+The default `json` method reads the platform's default download from `best_release.json`. Set
+`platform` to `mac` or `linux` to select a different entry. The required `regex` extracts the version
+from the download URL using the first capture group or a named `version` group.
+
+Set `method` to `rss` to select the greatest matching version in the project's RSS feed. The
+optional `file` pattern uses a `{version}` placeholder to match a particular filename.
 
 ### Installer-derived versions and update state
 

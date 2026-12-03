@@ -2401,19 +2401,56 @@
 					"const": "sourceforge"
 				},
 				"sourceforge": {
-					"type": "object",
-					"properties": {
-						"project": {
-							"type": "string",
-							"description": "SourceForge project slug (e.g. winscp)."
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"project": {
+									"type": "string",
+									"description": "SourceForge project slug (e.g. winscp)."
+								},
+								"method": {
+									"description": "Read best_release.json.",
+									"default": "json",
+									"type": "string",
+									"const": "json"
+								},
+								"platform": {
+									"description": "Platform whose default download is selected.",
+									"default": "windows",
+									"type": "string",
+									"enum": ["windows", "mac", "linux"]
+								},
+								"regex": {
+									"type": "string",
+									"minLength": 1,
+									"description": "Regex whose first capture or named \"version\" capture extracts the version from the download URL."
+								}
+							},
+							"required": ["project", "regex"],
+							"additionalProperties": false
 						},
-						"file": {
-							"type": "string",
-							"description": "File name pattern with {version} placeholder."
+						{
+							"type": "object",
+							"properties": {
+								"project": {
+									"type": "string",
+									"description": "SourceForge project slug (e.g. winscp)."
+								},
+								"method": {
+									"type": "string",
+									"const": "rss",
+									"description": "Select the greatest matching version from the project RSS feed."
+								},
+								"file": {
+									"type": "string",
+									"description": "File name pattern with {version} placeholder."
+								}
+							},
+							"required": ["project", "method"],
+							"additionalProperties": false
 						}
-					},
-					"required": ["project"],
-					"additionalProperties": false
+					]
 				},
 				"urls": {
 					"minItems": 1,

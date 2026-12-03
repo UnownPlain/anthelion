@@ -4,6 +4,7 @@ import { parse as parseXml, simplifyLostLess, type TNode } from 'txml/txml';
 import { z } from 'zod';
 
 import { compareVersions, getPath, match, parseString } from '@/helpers.ts';
+import type { SourceForgeOptions } from '@/schema/json-shard.ts';
 
 export type MatchStrategyOptions = {
 	url: string;
@@ -315,21 +316,34 @@ export async function sortVersions(options: MatchStrategyOptions) {
 	return { version };
 }
 
-export async function sourceforge(options: { project: string; file?: string }) {
-	const SOURCEFORGE_VERSION_REGEX = '(\\d+(?:[-.]\\d+)+)';
-	const feedUrl = `https://sourceforge.net/projects/${options.project}/rss`;
+export async function sourceforge(options: SourceForgeOptions) {
+	const projectUrl = `https://sourceforge.net/projects/${options.project}`;
 
-	const regex = options.file
-		? new RegExp(
-				`url=.*?/${RegExp.escape(options.project)}/files/.*?/${RegExp.escape(options.file).replace('\\{version\\}', SOURCEFORGE_VERSION_REGEX)}`,
-				'i',
-			)
+	if (options.method !== 'rss') {
+		const platform = options.platform ?? 'windows';
+		const { version: downloadUrl } = await json({
+			url: `${projectUrl}/best_release.json`,
+			path: `platform_releases.${platform}.url`,
+		});
+		const { groups, captures } = match(
+			downloadUrl,
+			new RegExp(options.regex, 'i'),
+			`Failed to extract version from SourceForge ${options.project} ${platform} download URL`,
+		);
+		return { version: captures.version ?? groups[0] };
+	}
+
+	const SOURCEFORGE_VERSION_REGEX = '(\\d+(?:[-.]\\d+)+)';
+	const filePattern =
+		options.file && RegExp.escape(options.file).replace('\\{version\\}', SOURCEFORGE_VERSION_REGEX);
+	const regex = filePattern
+		? new RegExp(`url=.*?/${RegExp.escape(options.project)}/files/.*?/${filePattern}`, 'i')
 		: new RegExp(
 				`url=.*?/${RegExp.escape(options.project)}/files/.*?[-_/]${SOURCEFORGE_VERSION_REGEX}[-_/%.]`,
 				'i',
 			);
 
-	const page = await ky(feedUrl).text();
+	const page = await ky(`${projectUrl}/rss`).text();
 	const version = findLatestVersion(page, regex);
 	if (!version) {
 		throw new Error('Failed to extract version from SourceForge feed');

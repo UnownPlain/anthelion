@@ -3,7 +3,7 @@
 	"strategy": "sourceforge",
 	"sourceforge": {
 		"project": "winscp",
-		"file": "WinSCP-{version}-Setup.exe"
+		"regex": "/WinSCP-(\\d+(?:\\.\\d+)+)-Setup\\.exe(?:[?#]|$)"
 	},
 	"urls": [
 		"https://sourceforge.net/projects/winscp/files/WinSCP/{version}/WinSCP-{version}-Setup.exe/download",
