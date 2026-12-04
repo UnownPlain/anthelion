@@ -39,9 +39,20 @@ export const urlsSchema = z
 
 export type Urls = z.output<typeof urlsSchema>;
 
+const resolvedReleaseNotesSchema = z.object({
+	releaseNotes: z.string().trim().min(1).optional(),
+	releaseNotesUrl: z.url().optional(),
+});
+
+const releaseNotesLoaderSchema = z
+	.custom<() => Promise<z.input<typeof resolvedReleaseNotesSchema>>>(
+		(value) => typeof value === 'function',
+	)
+	.transform((load) => async () => resolvedReleaseNotesSchema.parse(await load()));
+
 export const ScriptShardResult = z.object({
 	urls: urlsSchema,
-	releaseNotes: releaseNotesSchema,
+	releaseNotes: z.union([releaseNotesSchema, releaseNotesLoaderSchema]),
 	replace: z.boolean().optional(),
 	skipPrCheck: z.boolean().default(false),
 	ignoreOtherPrs: z.boolean().default(false),

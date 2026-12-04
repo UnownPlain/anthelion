@@ -847,7 +847,9 @@ The return value supports:
 - `urls`: a required zero-argument function returning installer URLs, either immediately or as a
   promise. Each installer is a URL string or an object with `url`, optional `architecture`, and
   optional `nestedInstallerMatches`.
-- `releaseNotes` and `replace`: the same concepts as JSON shards.
+- `releaseNotes` and `replace`: the same concepts as JSON shards. For changelogs that need custom
+  parsing, `releaseNotes` also accepts an async function returning optional `releaseNotes` (plain
+  text) and `releaseNotesUrl` fields. Anthelion calls it after checking the package version.
 - `state`: an optional non-empty string persisted after a successful update. It is validated at
   runtime and used to skip unchanged downloads.
 - `skipPrCheck`: skip checking whether the version or pull request already exists; use this only

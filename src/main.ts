@@ -52,7 +52,7 @@ type ResolvedShard = {
 	version: UpdatePackageRequest['version'];
 	templateVersion: string;
 	urls: () => UpdatePackageRequest['installers'] | Promise<UpdatePackageRequest['installers']>;
-	releaseNotes: unknown;
+	releaseNotes: ReturnType<typeof ScriptShardResult.parse>['releaseNotes'];
 	replace?: boolean;
 	versionToCheck?: string;
 	ignoreOtherPrs?: boolean;
@@ -416,15 +416,18 @@ async function executeShard(file: FileRef) {
 
 		logger.details(shard.templateVersion, installerUrls);
 
-		const { releaseNotes, releaseNotesUrl } = await resolveReleaseNotes(
-			shard.releaseNotes,
-			packageIdentifier,
-			shard.templateVersion,
-			installerUrls,
-			shard.githubTag,
-			shard.github,
-			templateValues,
-		);
+		const { releaseNotes, releaseNotesUrl } =
+			typeof shard.releaseNotes === 'function'
+				? await shard.releaseNotes()
+				: await resolveReleaseNotes(
+						shard.releaseNotes,
+						packageIdentifier,
+						shard.templateVersion,
+						installerUrls,
+						shard.githubTag,
+						shard.github,
+						templateValues,
+					);
 		const updateResult = await komac.updatePackage({
 			packageIdentifier,
 			version: shard.version,
