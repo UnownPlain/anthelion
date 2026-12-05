@@ -67,7 +67,7 @@
 		"@types/bun": "1.4.5",
 		"oxfmt": "0.81.0",
 		"oxlint": "1.96.0",
-		"tsdown": "0.23.7",
+		"tsdown": "0.23.8",
 		"tsrs": "7.1.0-beta.tsrs7",
 		"vitest": "5.1.2",
 		"zod-compiler": "2.0.14"
