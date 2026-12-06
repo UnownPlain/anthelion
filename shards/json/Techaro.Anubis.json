@@ -1,7 +1,7 @@
 {
 	"$schema": "https://anthelion.unownplain.dev/schema.json",
 	"strategy": "github-release",
-	"github": { "owner": TecharoHQ", "repo": "anubis" },
+	"github": { "owner": "TecharoHQ", "repo": "anubis" },
 	"urls": [
 		"https://github.com/TecharoHQ/anubis/releases/download/v{version}/anubis-{version}-windows-amd64.msi",
 		"https://github.com/TecharoHQ/anubis/releases/download/v{version}/anubis-{version}-windows-arm64.msi"
