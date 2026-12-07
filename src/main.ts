@@ -416,7 +416,7 @@ async function executeShard(file: FileRef) {
 
 		logger.details(shard.templateVersion, installerUrls);
 
-		const { releaseNotes, releaseNotesUrl } =
+		const releaseNotes =
 			typeof shard.releaseNotes === 'function'
 				? await shard.releaseNotes()
 				: await resolveReleaseNotes(
@@ -433,8 +433,7 @@ async function executeShard(file: FileRef) {
 			version: shard.version,
 			installers: resolvedInstallers,
 			replace: shard.replace ? { target: 'latest' } : undefined,
-			releaseNotes:
-				releaseNotes || releaseNotesUrl ? { text: releaseNotes, url: releaseNotesUrl } : undefined,
+			releaseNotes,
 			packageKind: font ? 'font' : 'auto',
 			mode: config.dryRun ? 'generate' : 'submit',
 		});
