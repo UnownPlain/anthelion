@@ -5,7 +5,7 @@
     "": {
       "name": "anthelion",
       "dependencies": {
-        "@rcompat/fs": "0.40.0",
+        "@rcompat/fs": "0.42.0",
         "@unownplain/anthelion-komac": "0.0.90",
         "ai": "7.0.188",
         "ai-sdk-provider-codex-cli": "2.4.0",
@@ -177,17 +177,17 @@
 
     "@quansync/fs": ["@quansync/fs@1.1.0", "", { "dependencies": { "quansync": "^1.0.0" } }, "sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg=="],
 
-    "@rcompat/assert": ["@rcompat/assert@0.16.0", "", { "dependencies": { "@rcompat/error": "^0.11.0", "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.19.0" } }, "sha512-rNxyTI4JATNMJTO9FEgOr4zIH4CJzqZZUtFwyjuis1TY+z2BYwEiEVrkYYrAsMHOEWLFcaoNQOIq4jiDg+TRTQ=="],
+    "@rcompat/assert": ["@rcompat/assert@0.17.0", "", { "dependencies": { "@rcompat/error": "^0.12.0", "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.20.0" } }, "sha512-YrNEgR9ITAqP2MX/JKgKqfsAY9RUG9BzpRQ7YkIfVYTRz0CoP09KH76mBG1eJVZBnDP9i2apItQlvpYPQY1OXA=="],
 
-    "@rcompat/dict": ["@rcompat/dict@0.13.0", "", { "dependencies": { "@rcompat/assert": "^0.16.0", "@rcompat/is": "^0.14.0" } }, "sha512-j6vnJ9T9wbNdJN4/i67TOIv+V9Lo+8yTV14W0dvlwfyPNcklm49yJORUPFVQxQ9833GwBTMD09bq8/fSxl4jOQ=="],
+    "@rcompat/dict": ["@rcompat/dict@0.14.0", "", { "dependencies": { "@rcompat/assert": "^0.17.0", "@rcompat/is": "^0.14.0" } }, "sha512-51lSm6ODaLpkyGktj5TguvElGk+OiVHSqsSTwaN8d0iideJl6W5E2hACeim5O8t9Vtt/aAIw38DFmt8GnT8XTQ=="],
 
-    "@rcompat/error": ["@rcompat/error@0.11.0", "", { "dependencies": { "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.19.0" } }, "sha512-aHu77KGuO0ZYC+5P2ePQxeyJu+lA5eZyzXdTjAjWhQz9Pkc07QfDYtlj3c0IZbLrQCtiA9SamBBSItd8lnksmQ=="],
+    "@rcompat/error": ["@rcompat/error@0.12.0", "", { "dependencies": { "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.20.0" } }, "sha512-tfe2UnlPjZ1K7eoFnJwdlMRHy5RB5kisQiw5A6+aWP428Qsluc064VngNNq/22JUwWS2EIgZQPBpFcuugWaxkQ=="],
 
-    "@rcompat/fs": ["@rcompat/fs@0.40.0", "", { "dependencies": { "@rcompat/assert": "^0.16.0", "@rcompat/dict": "^0.13.0", "@rcompat/error": "^0.11.0", "@rcompat/is": "^0.14.0" } }, "sha512-lIn56rLV0N9KaqnWzS1gmHkviTmrHxGnls96LpmZyPBQlrk/osuPPU3yD2x/V2RDkXaLfnH+U/yNJenB2XBiPg=="],
+    "@rcompat/fs": ["@rcompat/fs@0.42.0", "", { "dependencies": { "@rcompat/assert": "^0.17.0", "@rcompat/dict": "^0.14.0", "@rcompat/error": "^0.12.0", "@rcompat/is": "^0.14.0" } }, "sha512-96+wrw1ALAzxdCkcZPyzSi8Es+nV2EIcgNcgCOmpFUVw1+rVEsVCP+Ap3zKfmp5KCVnvRUZpdipkQmCMz/PBBw=="],
 
     "@rcompat/is": ["@rcompat/is@0.14.0", "", {}, "sha512-vBXpGDVjWZ03NCPUBdF1jQz0jdxDQ0tAR/mw3gC7DHNxBK7yNyxoEjSNhveCWV7ViUUyi3ltGPzgl5qAY+vPgQ=="],
 
-    "@rcompat/type": ["@rcompat/type@0.19.0", "", {}, "sha512-ZlLi7YBIp/Tc0yOfkX9R+GP2GrnVS7snUXF2Fj3N12X5s2POwyPyT2gxNF1DX9Rprv6wl0UJUQvwMNvJcCFc1Q=="],
+    "@rcompat/type": ["@rcompat/type@0.20.0", "", {}, "sha512-oKuWc6bMH1rV6aHSqDiI4KRU5fbLdu+Px5qmu9JU/n16RjyaXaQ/LdAzNiNEv7WEsMe4eg1HMBZOVr7YOdWI7A=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.3.4", "", { "os": "android", "cpu": "arm" }, "sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg=="],
 
