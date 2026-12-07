@@ -16,9 +16,6 @@ export default defineConfig([
 		dts: { generator: 'tsrs' },
 		fixedExtension: false,
 		hash: false,
-		alias: {
-			'@': './src',
-		},
 		deps: {
 			neverBundle: [/^(?!@\/)[^./]/],
 		},
@@ -35,9 +32,6 @@ export default defineConfig([
 		outDir: 'dist/bin',
 		fixedExtension: false,
 		hash: false,
-		alias: {
-			'@': './src',
-		},
 		deps: {
 			neverBundle: [/^(?!@\/)[^./]/],
 		},

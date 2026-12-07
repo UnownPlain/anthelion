@@ -10,6 +10,7 @@
 
 	"compilerOptions": {
 		"paths": {
+			"@/shards/*": ["./shards/*"],
 			"@/*": ["./src/*"]
 		},
 
