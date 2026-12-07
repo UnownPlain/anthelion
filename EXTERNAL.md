@@ -71,9 +71,9 @@ repository/fork interface is populated internally from the resolved config.
 
 ## Provider configuration
 
-Anthelion loads `anthelion.config.ts` from the current working directory. Supply any AI SDK
-language model using your provider's package and authentication. For example, a consuming
-repository can install `@ai-sdk/groq` and configure:
+Anthelion loads `anthelion.config.ts` from the current working directory. Use your provider's
+package and authentication to supply an AI SDK language model that supports JSON Schema output.
+For example, a consuming repository can install `@ai-sdk/groq` and configure:
 
 ```ts
 import { groq } from '@ai-sdk/groq';

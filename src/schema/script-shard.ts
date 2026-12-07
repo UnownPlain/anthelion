@@ -1,3 +1,4 @@
+import type { ReleaseNotesInput } from '@unownplain/anthelion-komac';
 import { z } from 'zod';
 
 import { releaseNotesSchema } from '@/schema/release-notes';
@@ -48,7 +49,10 @@ const releaseNotesLoaderSchema = z
 	.custom<() => Promise<z.input<typeof resolvedReleaseNotesSchema>>>(
 		(value) => typeof value === 'function',
 	)
-	.transform((load) => async () => resolvedReleaseNotesSchema.parse(await load()));
+	.transform((load) => async (): Promise<ReleaseNotesInput> => {
+		const { releaseNotes, releaseNotesUrl } = resolvedReleaseNotesSchema.parse(await load());
+		return { text: releaseNotes, url: releaseNotesUrl };
+	});
 
 export const ScriptShardResult = z.object({
 	urls: urlsSchema,
