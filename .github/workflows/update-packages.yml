@@ -44,6 +44,10 @@ jobs:
             id: credentials
             run: bash .github/scripts/infisical.sh restore
 
+          - name: Initialize Codex state
+            # Initialize SQLite before release-note workers start app servers concurrently.
+            run: codex app-server --listen stdio:// < /dev/null
+
       - name: Update Packages
         run: bun start
         env:
