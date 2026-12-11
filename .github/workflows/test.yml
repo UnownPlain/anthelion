@@ -72,13 +72,13 @@ jobs:
       - name: Install Dependencies
         run: bun ci --production
 
-      - name: Install Komac Node Bindings from Run
+      - name: Install komac Node Bindings from Run
         if: ${{ inputs.komac-run-url != '' }}
         run: |
-          if [[ "$KOMAC_RUN_URL" =~ ^https://github\.com/unpn-org/Komac/actions/runs/([0-9]+)/?$ ]]; then
+          if [[ "$KOMAC_RUN_URL" =~ ^https://github\.com/Infralateral/komac/actions/runs/([0-9]+)/?$ ]]; then
             run_id="${BASH_REMATCH[1]}"
           else
-            echo '::error::Expected a run URL like https://github.com/unpn-org/Komac/actions/runs/42461657593'
+            echo '::error::Expected a run URL like https://github.com/Infralateral/komac/actions/runs/42461657593'
             exit 1
           fi
 
@@ -100,7 +100,7 @@ jobs:
           esac
 
           artifact_dir="$RUNNER_TEMP/komac-bindings"
-          gh run download "$run_id" --repo unpn-org/Komac \
+          gh run download "$run_id" --repo Infralateral/komac \
             --name "bindings-$target" --dir "$artifact_dir"
 
           shopt -s nullglob

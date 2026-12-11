@@ -649,7 +649,7 @@ Use an installer object to override the architecture detected by komac:
 ]
 ```
 
-Supported values are `x86`, `x64`, `arm`, `arm64`, and `neutral`. Komac normally infers the
+Supported values are `x86`, `x64`, `arm`, `arm64`, and `neutral`. komac normally infers the
 architecture from the installer and common filename markers such as `x86`, `x64`, `amd64`, and
 `arm64`. Use an override only when a dry run shows that this inference is missing or incorrect,
 such as when upstream uses ambiguous filenames like `windows-32` and `windows-64`.

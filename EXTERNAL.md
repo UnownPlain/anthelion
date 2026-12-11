@@ -34,11 +34,11 @@ Anthelion loads `anthelion.config.ts` from the current working directory. Runtim
 | `shardsDirectory`         | Directory containing `json` and `script` shards          | `shards`; config only                                                                                      |
 | `concurrency`             | Maximum concurrent shard runs                            | `256`; config only                                                                                         |
 | `dryRunConcurrency`       | Shard concurrency cap for full dry runs                  | `16`; config only                                                                                          |
-| `downloadConcurrency`     | Maximum concurrent installer downloads/analysis in Komac | Available CPUs; config only                                                                                |
+| `downloadConcurrency`     | Maximum concurrent installer downloads/analysis in komac | Available CPUs; config only                                                                                |
 | `dryRun`                  | Generate manifests without submissions or state changes  | `DRY_RUN=true` or `DRY_RUN=1`, otherwise `false`                                                           |
 | `stepSummary`             | Optional GitHub Actions Markdown summary path            | `GITHUB_STEP_SUMMARY`                                                                                      |
-| `github.token`            | Token passed to Octokit and Komac                        | `GITHUB_TOKEN`                                                                                             |
-| `github.forkOwner`        | Fork owner used for submissions                          | `KOMAC_FORK_OWNER`, then `GITHUB_REPOSITORY_OWNER`, then Komac's default                                   |
+| `github.token`            | Token passed to Octokit and komac                        | `GITHUB_TOKEN`                                                                                             |
+| `github.forkOwner`        | Fork owner used for submissions                          | `KOMAC_FORK_OWNER`, then `GITHUB_REPOSITORY_OWNER`, then komac's default                                   |
 | `github.repository`       | `{ owner, repo, branch }` for version-state commits      | `GITHUB_REPOSITORY` and `GITHUB_REF_NAME` (branch defaults to `main`)                                      |
 | `github.targetRepository` | `{ owner, repo, branch }` for package manifests          | `KOMAC_GITHUB_OWNER`, `KOMAC_GITHUB_REPO`, `KOMAC_GITHUB_REF`, otherwise `microsoft/winget-pkgs`, `master` |
 | `browserRendering`        | `{ accountId, apiToken }` for Cloudflare rendering       | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; disabled without an account ID                         |
@@ -66,7 +66,7 @@ Explicit config values override the environment defaults, including `dryRun: fal
 The Cloudflare token defaults to `CLOUDFLARE_API_TOKEN` even when its account ID is configured
 explicitly. `ANTHELION_SHARDS_DIR` and concurrency environment variables are ignored.
 The `--dry-run` CLI flag overrides `dryRun` in the loaded config. Testing `all` in dry-run mode
-caps shard concurrency at `dryRunConcurrency` (default 16), preserving lower `concurrency` values. Komac's environment-only
+caps shard concurrency at `dryRunConcurrency` (default 16), preserving lower `concurrency` values. komac's environment-only
 repository/fork interface is populated internally from the resolved config.
 
 ## Provider configuration

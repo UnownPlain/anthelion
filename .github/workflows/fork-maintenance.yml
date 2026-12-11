@@ -23,7 +23,7 @@ jobs:
       - name: Install komac
         uses: UnownPlain/install-komac@main
         with:
-          repo: unpn-org/Komac
+          repo: Infralateral/komac
           linux_libc: musl
           compression: zst
       - parallel:

@@ -76,7 +76,7 @@ export type ResolvedAnthelionConfig = typeof config;
 
 const target = config.github.targetRepository;
 
-// Komac exposes repository and fork settings through environment variables only.
+// komac exposes repository and fork settings through environment variables only.
 process.env.KOMAC_GITHUB_OWNER = target.owner;
 process.env.KOMAC_GITHUB_REPO = target.repo;
 process.env.KOMAC_GITHUB_REF = target.branch;

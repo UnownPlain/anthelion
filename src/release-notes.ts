@@ -309,6 +309,6 @@ export async function resolveReleaseNotes(
 		);
 	}
 
-	// Both fields must be unset to suppress Komac's automatic GitHub release notes.
+	// Both fields must be unset to suppress komac's automatic GitHub release notes.
 	return { text, url: text ? notes.url : undefined };
 }
