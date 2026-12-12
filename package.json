@@ -72,7 +72,7 @@
 		"oxfmt": "0.82.0",
 		"oxlint": "1.97.0",
 		"tsdown": "0.23.9",
-		"tsrs": "7.1.0-rc.1",
+		"tsrs": "7.1.0-rc.2",
 		"vitest": "5.1.2",
 		"zod-compiler": "2.0.14"
 	},
