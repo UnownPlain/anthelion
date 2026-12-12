@@ -1,3 +1,4 @@
+import { releaseNotesToPlainText } from '@unownplain/anthelion-komac';
 import ky from 'ky';
 import { z } from 'zod';
 
@@ -23,9 +24,7 @@ const helpers = Object.freeze({
 	async pageMatch(options: Parameters<typeof pageMatch>[0]) {
 		return (await import('@/strategies')).pageMatch(options);
 	},
-	async releaseNotesToPlainText(content: string, format: 'markdown' | 'html') {
-		return (await import('@unownplain/anthelion-komac')).releaseNotesToPlainText(content, format);
-	},
+	releaseNotesToPlainText,
 });
 
 type DefineShard = typeof defineShard;

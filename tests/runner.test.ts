@@ -114,6 +114,22 @@ test('a failed installer check stops before fetching or cleaning release notes',
 	);
 });
 
+test('empty source text stays distinct from a standalone release link', async () => {
+	const { resolveReleaseNotes } = await import('@/release-notes');
+	const url = 'https://example.com/changes';
+	network.mockImplementation(async () => new Response(''));
+	const source = { source: 'plain-text', sourceUrl: url, cleanup: false };
+	expect(
+		await resolveReleaseNotes(source, 'Test.App', '1', ['https://example.com/app.exe']),
+	).toEqual({ text: '', url });
+	expect(
+		await resolveReleaseNotes({ releaseNotesUrl: url }, 'Test.App', '1', [
+			'https://example.com/app.exe',
+		]),
+	).toEqual({ url });
+	expect(network).toHaveBeenCalledTimes(2);
+});
+
 test('an existing MinGit build stops before installer or release-note requests', async () => {
 	config.dryRun = false;
 	network.mockImplementation(async ({ url }) => {

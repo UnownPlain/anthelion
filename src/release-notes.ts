@@ -106,14 +106,9 @@ function limitLength(releaseNotes: string, characterLimit?: number) {
 }
 
 async function formatReleaseNotes(content: string, source: NestedReleaseNotesSource) {
-	switch (source) {
-		case ReleaseNotesSource.Markdown:
-			return (await releaseNotesToPlainText(content, 'markdown')) ?? content;
-		case ReleaseNotesSource.Html:
-			return (await releaseNotesToPlainText(content, 'html')) ?? content;
-		case ReleaseNotesSource.PlainText:
-			return content;
-	}
+	return source === ReleaseNotesSource.PlainText
+		? content
+		: ((await releaseNotesToPlainText(content, source)) ?? content);
 }
 
 async function fetchBrowserRenderedMarkdown(options: BrowserRenderingOptions) {
@@ -301,7 +296,7 @@ export async function resolveReleaseNotes(
 	);
 
 	const notes = await resolveFromSource(releaseNotesConfig, values, githubTag, github);
-	let text = notes.text || undefined;
+	let text = notes.text;
 
 	if (text && (releaseNotesConfig.cleanup ?? true)) {
 		text = await cleanupReleaseNotes(
@@ -313,6 +308,5 @@ export async function resolveReleaseNotes(
 		);
 	}
 
-	// Both fields must be unset to suppress komac's automatic GitHub release notes.
-	return { text, url: text ? notes.url : undefined };
+	return { text: text ?? '', url: notes.url };
 }
