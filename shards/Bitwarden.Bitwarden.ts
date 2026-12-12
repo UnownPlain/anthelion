@@ -6,5 +6,7 @@ export default defineShard({
 	urls: [
 		'https://github.com/bitwarden/clients/releases/download/desktop-v{version}/bit-Bitwarden-Installer-{version}.exe',
 		'https://github.com/bitwarden/clients/releases/download/desktop-v{version}/bit-Bitwarden-Portable-{version}.exe',
+		'https://github.com/bitwarden/clients/releases/download/desktop-v{version}/bit-Bitwarden-{version}-x64.appx',
+		'https://github.com/bitwarden/clients/releases/download/desktop-v{version}/bit-Bitwarden-{version}-arm64.appx',
 	],
 });
