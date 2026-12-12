@@ -7,4 +7,5 @@ export default defineShard({
 	urls: [
 		'https://github.com/JvanKatwijk/qt-dab/releases/download/{version}/setup-qt-dab-{version}.exe',
 	],
+	versionRemove: "qt-dab-"
 });
