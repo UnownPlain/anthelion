@@ -1,7 +1,6 @@
 import { homedir } from 'node:os';
 
 import fs from '@rcompat/fs';
-import { createCodexAppServer } from 'ai-sdk-provider-codex-cli';
 
 import type { AnthelionConfig } from '@/config';
 
@@ -10,8 +9,9 @@ const hasCodex = await fs.exists(process.env.CODEX_HOME || `${homedir()}/.codex`
 export default {
 	releaseNotes: hasCodex
 		? {
-				model: () =>
-					createCodexAppServer()('gpt-6-luna', {
+				model: async () => {
+					const { createCodexAppServer } = await import('ai-sdk-provider-codex-cli');
+					return createCodexAppServer()('gpt-6-luna', {
 						threadMode: 'persistent',
 						idleTimeoutMs: 1000,
 						approvalPolicy: 'never',
@@ -22,7 +22,8 @@ export default {
 							web_search: 'disabled',
 							project_doc_max_bytes: 0,
 						},
-					}),
+					});
+				},
 				concurrency: 5,
 			}
 		: undefined,

@@ -1,166 +1,67 @@
-import { describe, expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 
-import { createCachedFetch } from '../src/fetch-cache';
+import { createCachedFetch } from '@/fetch-cache';
 
-describe('createCachedFetch', () => {
-	test('deduplicates concurrent and subsequent requests', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			return new Response('response body');
-		});
+const url = 'https://example.com/latest';
 
-		const responses = await Promise.all([
-			fetch('https://example.com/resource'),
-			fetch('https://example.com/resource'),
-		]);
-		const subsequentResponse = await fetch('https://example.com/resource');
-
-		expect(fetchCount).toBe(1);
-		expect(await Promise.all(responses.map((response) => response.text()))).toEqual([
-			'response body',
-			'response body',
-		]);
-		expect(await subsequentResponse.text()).toBe('response body');
+test('a cached HEAD probe cannot mask a download or a fresh version check', async () => {
+	let version = '1';
+	const fetch = createCachedFetch(async (input) => {
+		const method = typeof input === 'object' && 'method' in input ? input.method : 'GET';
+		return new Response(method === 'HEAD' ? null : 'installer', { headers: { etag: version } });
 	});
+	const probe = async (cache: RequestInit['cache'] = 'default') =>
+		(await fetch(url, { method: 'HEAD', cache })).headers.get('etag');
 
-	test('uses request properties in the cache key', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			return new Response();
-		});
+	expect(await probe()).toBe('1');
+	expect(await (await fetch(url)).text()).toBe('installer');
+	version = '2';
+	expect(await probe()).toBe('1');
+	expect(await probe('no-store')).toBe('2');
+	version = '3';
+	expect(await probe('no-store')).toBe('3');
+});
 
-		await fetch('https://example.com/resource');
-		await fetch('https://example.com/resource', { method: 'HEAD' });
-		await fetch('https://example.com/resource', { headers: { accept: 'application/json' } });
+test('a transient upstream error cannot poison later requests for the same feed', async () => {
+	const network = vi
+		.fn<() => Promise<Response>>()
+		.mockRejectedValueOnce(new Error('offline'))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }))
+		.mockResolvedValueOnce(new Response('recovered'));
+	const fetch = createCachedFetch(network);
 
-		expect(fetchCount).toBe(3);
+	await expect(fetch(url)).rejects.toThrow('offline');
+	expect((await fetch(url)).status).toBe(503);
+	expect(await (await fetch(url)).text()).toBe('recovered');
+});
+
+test('a cancelled download cannot evict a replacement started before cancellation settles', async () => {
+	const started = Promise.withResolvers<AbortSignal>();
+	const pending = Promise.withResolvers<Response>();
+	let downloads = 0;
+	const fetch = createCachedFetch((request) => {
+		downloads++;
+		if (downloads === 1 && typeof request === 'object' && 'signal' in request) {
+			started.resolve(request.signal);
+			return pending.promise;
+		}
+		return Promise.resolve(new Response(`download ${downloads}`));
 	});
+	const first = new AbortController();
+	const last = new AbortController();
+	const a = fetch(url, { signal: first.signal });
+	const b = fetch(url, { signal: last.signal });
+	const signal = await started.promise;
 
-	test('caches HEAD requests unless they opt out', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			return new Response();
-		});
+	first.abort();
+	await expect(a).rejects.toBe(first.signal.reason);
+	expect(signal.aborted).toBe(false);
+	last.abort();
+	await expect(b).rejects.toBe(last.signal.reason);
+	expect(signal.aborted).toBe(true);
 
-		await fetch('https://example.com/resource', { method: 'HEAD' });
-		await fetch('https://example.com/resource', { method: 'HEAD' });
-		await fetch('https://example.com/resource', { method: 'HEAD', cache: 'no-store' });
-		await fetch('https://example.com/resource', { method: 'HEAD', cache: 'no-store' });
-
-		expect(fetchCount).toBe(3);
-	});
-
-	test('does not cache mutating requests or requests that opt out', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			return new Response();
-		});
-
-		await fetch('https://example.com/resource', { method: 'POST', body: 'first' });
-		await fetch('https://example.com/resource', { method: 'POST', body: 'second' });
-		await fetch('https://example.com/resource', { cache: 'no-cache' });
-		await fetch('https://example.com/resource', { cache: 'no-store' });
-
-		expect(fetchCount).toBe(4);
-	});
-
-	test('passes custom fetch options through without caching', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			return new Response();
-		});
-		const options = { decompress: false } satisfies BunFetchRequestInit;
-
-		await fetch('https://example.com/resource', options);
-		await fetch('https://example.com/resource', options);
-
-		expect(fetchCount).toBe(2);
-	});
-
-	test('evicts network failures and retryable responses', async () => {
-		let fetchCount = 0;
-		const fetch = createCachedFetch(async () => {
-			fetchCount++;
-			if (fetchCount === 1) throw new Error('network failure');
-			if (fetchCount === 2) return new Response(null, { status: 503 });
-			return new Response('recovered');
-		});
-
-		const error = await fetch('https://example.com/resource').catch((error: unknown) => error);
-		expect(error).toEqual(new Error('network failure'));
-		expect((await fetch('https://example.com/resource')).status).toBe(503);
-		expect(await (await fetch('https://example.com/resource')).text()).toBe('recovered');
-		expect(fetchCount).toBe(3);
-	});
-
-	test('aborts an in-flight request when its last consumer aborts', async () => {
-		let fetchCount = 0;
-		const networkAborted = Promise.withResolvers<void>();
-		let networkSignal: AbortSignal | undefined;
-		const fetch = createCachedFetch(async (input) => {
-			fetchCount++;
-			if (fetchCount > 1) return new Response('recovered');
-
-			const request = input as Request;
-			networkSignal = request.signal;
-			return new Promise<Response>((_resolve, reject) => {
-				request.signal.addEventListener(
-					'abort',
-					() => {
-						networkAborted.resolve();
-						reject(request.signal.reason);
-					},
-					{ once: true },
-				);
-			});
-		});
-		const controller = new AbortController();
-		const response = fetch('https://example.com/resource', { signal: controller.signal });
-		const abortReason = new Error('consumer aborted');
-
-		controller.abort(abortReason);
-
-		await expect(response).rejects.toBe(abortReason);
-		await networkAborted.promise;
-		expect(networkSignal?.aborted).toBe(true);
-		expect(await (await fetch('https://example.com/resource')).text()).toBe('recovered');
-		expect(fetchCount).toBe(2);
-	});
-
-	test('keeps an in-flight request alive while it still has a consumer', async () => {
-		let fetchCount = 0;
-		const networkStarted = Promise.withResolvers<void>();
-		const networkResponse = Promise.withResolvers<Response>();
-		let networkSignal: AbortSignal | undefined;
-		const fetch = createCachedFetch(async (input) => {
-			fetchCount++;
-			const request = input as Request;
-			networkSignal = request.signal;
-			networkStarted.resolve();
-			return networkResponse.promise;
-		});
-		const firstController = new AbortController();
-		const secondController = new AbortController();
-		const firstResponse = fetch('https://example.com/resource', {
-			signal: firstController.signal,
-		});
-		const secondResponse = fetch('https://example.com/resource', {
-			signal: secondController.signal,
-		});
-		const abortReason = new Error('first consumer aborted');
-
-		await networkStarted.promise;
-		firstController.abort(abortReason);
-
-		await expect(firstResponse).rejects.toBe(abortReason);
-		expect(networkSignal?.aborted).toBe(false);
-		networkResponse.resolve(new Response('response body'));
-		expect(await (await secondResponse).text()).toBe('response body');
-		expect(fetchCount).toBe(1);
-	});
+	const replacement = fetch(url);
+	pending.reject(new Error('cancelled download'));
+	expect(await (await replacement).text()).toBe('download 2');
+	expect(await (await fetch(url)).text()).toBe('download 2');
 });

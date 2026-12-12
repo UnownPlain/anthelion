@@ -4,6 +4,7 @@
 		"shards",
 		"tests",
 		"anthelion.config.ts",
+		"oxlint.config.ts",
 		"tsdown.config.ts",
 		"vitest.config.ts"
 	],
@@ -19,7 +20,7 @@
 		"target": "ESNext",
 		"module": "Preserve",
 		"moduleDetection": "force",
-		"types": ["bun"],
+		"types": ["node"],
 
 		// Bundler mode
 		"moduleResolution": "bundler",

@@ -1,31 +1,35 @@
 import { parseYaml } from '@unownplain/anthelion-komac';
 import ky from 'ky';
-import { parse as parseXml, simplifyLostLess, type TNode } from 'txml/txml';
+import { parse as parseXml, simplifyLostLess } from 'txml/txml';
+import type { TNode } from 'txml/txml';
 import { z } from 'zod';
 
 import { compareVersions, getPath, match, parseString } from '@/helpers.ts';
-import type { SourceForgeOptions } from '@/schema/json-shard.ts';
 
 export type MatchStrategyOptions = {
 	url: string;
 	regex: RegExp;
 };
 
-export async function json(options: {
-	url: string;
-	path: string;
-	method?: 'get' | 'post';
-	body?: unknown;
-}) {
+const jsonVersion = z.union([z.string(), z.number()]);
+type Feed = { url: string; path: string };
+type JsonOptions = Feed &
+	({ method?: 'get'; body?: never } | { method: 'post'; body?: z.JSONType });
+export async function json(options: JsonOptions) {
 	const data = await ky(options.url, {
 		method: options.method ?? 'get',
 		json: options.body,
 	}).json();
-	const version = z.union([z.string(), z.number()]).parse(getPath(data, options.path));
+	const version = getPath(data, options.path, jsonVersion);
 	return { version: parseString(String(version)), data };
 }
 
-export async function xml(options: { url: string; path: string }) {
+export async function yaml(options: Feed) {
+	const data = parseYaml(await ky(options.url).text(), 'failsafe');
+	return { data, version: getPath(data, options.path) };
+}
+
+export async function xml(options: Feed) {
 	const response = await ky(options.url).text();
 	const nodes = parseXml(response, {
 		decodeEntities: true,
@@ -37,7 +41,7 @@ export async function xml(options: { url: string; path: string }) {
 		throw new Error(`Expected exactly one XML root element in ${options.url}`);
 	}
 	const data = simplifyLostLess(roots);
-	const version = parseString(getPath(data, options.path));
+	const version = getPath(data, options.path);
 	if (!version) {
 		throw new Error(`No XML version found at ${options.path}`);
 	}
@@ -49,7 +53,7 @@ const appInstallerPackageSchema = z.object({
 	Uri: z.url(),
 });
 
-export async function appinstaller(options: { url: string | string[] }) {
+export async function appinstaller(options: { url: string | Array<string> }) {
 	const feedUrls = typeof options.url === 'string' ? [options.url] : options.url;
 	const packages = await Promise.all(
 		feedUrls.map(async (url) => {
@@ -133,7 +137,7 @@ const tauriUpdateSchema = z.union([
 	}),
 ]);
 
-export async function tauri(options: { url: string; platforms?: string[] }) {
+export async function tauri(options: { url: string; platforms?: Array<string> }) {
 	const data = tauriUpdateSchema.parse(await ky(options.url).json());
 	if (!('platforms' in data)) {
 		if (options.platforms) {
@@ -166,14 +170,15 @@ const toDesktopUpdateSchema = z.object({
 	artifacts: z.record(z.string(), z.unknown()),
 });
 
-function collectUrls(value: unknown): string[] {
-	if (!value || typeof value !== 'object') return [];
+function collectUrls(value: unknown): Array<string> {
+	if (!value || typeof value !== 'object') {
+		return [];
+	}
 
-	const record = value as Record<string, unknown>;
-	const url = record.url;
-	if (typeof url === 'string' && z.url().safeParse(url).success) return [url];
-
-	return Object.values(record).flatMap((entry) => collectUrls(entry));
+	if ('url' in value && typeof value.url === 'string' && URL.canParse(value.url)) {
+		return [value.url];
+	}
+	return Object.values(value).flatMap(collectUrls);
 }
 
 export async function toDesktop(options: { appId: string }) {
@@ -213,10 +218,7 @@ export async function msDownloadCenter(options: { id: number; regex?: RegExp }) 
 	const data = msDownloadCenterDetailsSchema.parse(JSON.parse(detailsMatch[1]));
 	const regex = options.regex;
 	const files = regex
-		? data.dlcDetailsView.downloadFile.filter((file) => {
-				regex.lastIndex = 0;
-				return regex.test(file.name);
-			})
+		? data.dlcDetailsView.downloadFile.filter((file) => file.name.search(regex) !== -1)
 		: data.dlcDetailsView.downloadFile;
 
 	if (files.length === 0) {
@@ -235,8 +237,9 @@ export async function msDownloadCenter(options: { id: number; regex?: RegExp }) 
 	};
 }
 
-export async function pageMatch(options: MatchStrategyOptions) {
-	const page = await ky(options.url).text();
+export async function pageMatch(options: MatchStrategyOptions & { accept?: string }) {
+	const headers = options.accept ? { accept: options.accept } : undefined;
+	const page = await ky(options.url, { headers }).text();
 	const { groups, captures } = match(page, options.regex, 'Failed to extract version from page');
 	const version = captures.version ?? groups[0];
 
@@ -249,7 +252,7 @@ export async function pageMatch(options: MatchStrategyOptions) {
 
 export async function redirectMatch(
 	options: Omit<MatchStrategyOptions, 'url'> & {
-		url: string[];
+		url: Array<string>;
 		method?: 'head' | 'get';
 		maxRedirects?: number;
 	},
@@ -301,10 +304,14 @@ export async function redirectMatch(
 
 function findLatestVersion(value: string, regex: RegExp) {
 	const globalRegex = regex.global ? regex : new RegExp(regex.source, `${regex.flags}g`);
-	const matches = value.matchAll(globalRegex);
-	const versions = Array.from(matches, (match) => parseString(match[1]));
-	versions.sort((a, b) => compareVersions(b, a));
-	return versions[0];
+	let latest: string | undefined;
+	for (const match of value.matchAll(globalRegex)) {
+		const version = parseString(match[1]);
+		if (latest === undefined || compareVersions(version, latest) > 0) {
+			latest = version;
+		}
+	}
+	return latest;
 }
 
 export async function sortVersions(options: MatchStrategyOptions) {
@@ -315,6 +322,10 @@ export async function sortVersions(options: MatchStrategyOptions) {
 	}
 	return { version };
 }
+
+export type SourceForgeOptions =
+	| { method?: 'json'; project: string; platform?: 'windows' | 'mac' | 'linux'; regex: RegExp }
+	| { method: 'rss'; project: string; file?: string };
 
 export async function sourceforge(options: SourceForgeOptions) {
 	const projectUrl = `https://sourceforge.net/projects/${options.project}`;
@@ -327,21 +338,21 @@ export async function sourceforge(options: SourceForgeOptions) {
 		});
 		const { groups, captures } = match(
 			downloadUrl,
-			new RegExp(options.regex, 'i'),
+			options.regex,
 			`Failed to extract version from SourceForge ${options.project} ${platform} download URL`,
 		);
 		return { version: captures.version ?? groups[0] };
 	}
 
-	const SOURCEFORGE_VERSION_REGEX = '(\\d+(?:[-.]\\d+)+)';
-	const filePattern =
-		options.file && RegExp.escape(options.file).replace('\\{version\\}', SOURCEFORGE_VERSION_REGEX);
-	const regex = filePattern
-		? new RegExp(`url=.*?/${RegExp.escape(options.project)}/files/.*?/${filePattern}`, 'i')
-		: new RegExp(
-				`url=.*?/${RegExp.escape(options.project)}/files/.*?[-_/]${SOURCEFORGE_VERSION_REGEX}[-_/%.]`,
-				'i',
-			);
+	const SOURCEFORGE_VERSION_REGEX = /(\d+(?:[-.]\d+)+)/.source;
+	const filePattern = options.file
+		?.split('{version}')
+		.map((part) => RegExp.escape(part))
+		.join(SOURCEFORGE_VERSION_REGEX);
+	const path = filePattern
+		? `(?:[^"'/<>]+/)*${filePattern}`
+		: `[^"'<>]*?[-_/]${SOURCEFORGE_VERSION_REGEX}[-_/%.]`;
+	const regex = new RegExp(`url=["'][^"'<>]*/${RegExp.escape(options.project)}/files/${path}`, 'i');
 
 	const page = await ky(`${projectUrl}/rss`).text();
 	const version = findLatestVersion(page, regex);
