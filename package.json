@@ -63,7 +63,7 @@
 		"es-toolkit": "1.53.2",
 		"ky": "2.2.0",
 		"octokit": "5.0.7",
-		"txml": "6.0.3",
+		"txml": "6.0.4",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
