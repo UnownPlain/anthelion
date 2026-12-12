@@ -101,6 +101,19 @@ test('CPU-Z uses the patch version in installer URLs and matches only its own re
 	]);
 });
 
+test('a failed installer check stops before fetching or cleaning release notes', async () => {
+	const { resolveReleaseNotes } = await import('@/release-notes');
+	const installer = 'https://example.com/missing.exe';
+	network.mockImplementation(async () => new Response(null, { status: 404 }));
+	const source = { source: 'plain-text', sourceUrl: 'https://example.com/notes' };
+	await expect(resolveReleaseNotes(source, 'Test.App', '1', [installer])).rejects.toThrow(
+		'Installer URL returned HTTP 404',
+	);
+	expect(network).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ method: 'HEAD', url: installer }),
+	);
+});
+
 test('an existing MinGit build stops before installer or release-note requests', async () => {
 	config.dryRun = false;
 	network.mockImplementation(async ({ url }) => {

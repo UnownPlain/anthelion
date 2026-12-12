@@ -285,6 +285,7 @@ export async function resolveReleaseNotes(
 		};
 	}
 
+	// Check installers before spending tokens on release-note cleanup.
 	const urlsToValidate = new Set(installerUrls);
 	if (urlsToValidate.size === 0) {
 		throw new Error('No installer URLs were resolved');
