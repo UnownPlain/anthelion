@@ -30,10 +30,10 @@ jobs:
           - name: Sync Fork
             run: komac sync
             env:
-              KOMAC_FORK_OWNER: ${{ github.repository_owner }}
+              KOMAC_FORK_REPOSITORY: ${{ github.repository_owner }}/winget-pkgs
               GITHUB_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
           - name: Cleanup Branches
             run: komac cleanup -a
             env:
-              KOMAC_FORK_OWNER: ${{ github.repository_owner }}
+              KOMAC_FORK_REPOSITORY: ${{ github.repository_owner }}/winget-pkgs
               GITHUB_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}

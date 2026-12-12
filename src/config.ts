@@ -21,7 +21,7 @@ const configSchema = z.strictObject({
 	github: z
 		.object({
 			token: z.string().optional(),
-			forkOwner: z.string().optional(),
+			forkRepository: z.string().optional(),
 			repository: repositorySchema.optional(),
 			targetRepository: repositorySchema.optional(),
 		})
@@ -41,6 +41,7 @@ const configSchema = z.strictObject({
 });
 
 export type AnthelionConfig = z.input<typeof configSchema>;
+
 const configFile = fs.ref('anthelion.config.ts');
 const userConfig = configSchema.parse(
 	(await configFile.exists()) ? await configFile.import('default') : {},
@@ -49,6 +50,7 @@ const userConfig = configSchema.parse(
 const [owner, repo] = process.env.GITHUB_REPOSITORY?.split('/') ?? [];
 const repository =
 	owner && repo ? { owner, repo, branch: process.env.GITHUB_REF_NAME || 'main' } : undefined;
+const [targetOwner, targetRepo] = process.env.KOMAC_REPOSITORY?.split('/') ?? [];
 const accountId = userConfig.browserRendering?.accountId ?? process.env.CLOUDFLARE_ACCOUNT_ID;
 
 export const config = {
@@ -57,13 +59,11 @@ export const config = {
 	stepSummary: userConfig.stepSummary ?? process.env.GITHUB_STEP_SUMMARY,
 	github: {
 		token: userConfig.github?.token ?? process.env.GITHUB_TOKEN,
-		forkOwner:
-			userConfig.github?.forkOwner ??
-			(process.env.KOMAC_FORK_OWNER || process.env.GITHUB_REPOSITORY_OWNER),
+		forkRepository: userConfig.github?.forkRepository ?? process.env.KOMAC_FORK_REPOSITORY,
 		repository: userConfig.github?.repository ?? repository,
 		targetRepository: userConfig.github?.targetRepository ?? {
-			owner: process.env.KOMAC_GITHUB_OWNER || 'microsoft',
-			repo: process.env.KOMAC_GITHUB_REPO || 'winget-pkgs',
+			owner: targetOwner || 'microsoft',
+			repo: targetRepo || 'winget-pkgs',
 			branch: process.env.KOMAC_GITHUB_REF || 'master',
 		},
 	},
@@ -78,16 +78,13 @@ export const config = {
 export type ResolvedAnthelionConfig = typeof config;
 
 const target = config.github.targetRepository;
-
-// komac exposes repository and fork settings through environment variables only.
-process.env.KOMAC_GITHUB_OWNER = target.owner;
-process.env.KOMAC_GITHUB_REPO = target.repo;
-process.env.KOMAC_GITHUB_REF = target.branch;
-if (config.github.forkOwner) {
-	process.env.KOMAC_FORK_OWNER = config.github.forkOwner;
-} else {
-	delete process.env.KOMAC_FORK_OWNER;
-}
+const komacOptions = {
+	repository: `${target.owner}/${target.repo}`,
+	githubRef: target.branch,
+	forkRepository: config.github.forkRepository,
+	githubToken: config.github.token,
+	downloadConcurrency: config.downloadConcurrency,
+};
 
 export const getGithubClient = once(async () => {
 	const { Octokit } = await import('octokit');
@@ -95,8 +92,5 @@ export const getGithubClient = once(async () => {
 });
 export const getKomac = once(async () => {
 	const { Komac } = await import('@unownplain/anthelion-komac');
-	return new Komac({
-		githubToken: config.github.token,
-		downloadConcurrency: config.downloadConcurrency,
-	});
+	return new Komac(komacOptions);
 });
