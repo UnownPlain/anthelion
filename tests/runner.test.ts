@@ -1,4 +1,5 @@
 import type { UpdatePackageRequest } from '@unownplain/anthelion-komac';
+import { Octokit } from 'octokit';
 import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -14,16 +15,13 @@ const config = {
 const updates: Array<UpdatePackageRequest> = [];
 vi.mock('@/config', () => ({
 	config,
-	getGithubClient: async () => {
-		const { Octokit } = await import('octokit');
-		return new Octokit({ throttle: { enabled: false } });
-	},
-	getKomac: async () => ({
+	github: new Octokit({ throttle: { enabled: false } }),
+	komac: {
 		updatePackage: async (request: UpdatePackageRequest) => {
 			updates.push(request);
 			return { manifests: [] };
 		},
-	}),
+	},
 }));
 
 // Install the offline transport before the runner wraps fetch.

@@ -6,7 +6,7 @@ import { limitAsync } from 'es-toolkit/promise/limitAsync';
 import ky from 'ky';
 import { z } from 'zod';
 
-import { config, getGithubClient, getKomac } from '@/config';
+import { config, github, komac } from '@/config';
 import { getRepositoryHeadSha } from '@/github.ts';
 
 export class Logger {
@@ -257,7 +257,6 @@ export async function checkVersionInRepo(options: {
 		return true;
 	}
 
-	const komac = await getKomac();
 	const existingPR = await komac.findPullRequest({
 		packageIdentifier: options.packageIdentifier,
 		version: options.version,
@@ -305,7 +304,6 @@ async function commitVersionState(options: { packageIdentifier: string; state: s
 	}
 	const { owner, repo, branch } = repository;
 
-	const githubClient = await getGithubClient();
 	const input = {
 		branch: { repositoryNameWithOwner: `${owner}/${repo}`, branchName: branch },
 		message: { headline: `[ci skip] ${options.packageIdentifier}: update version state` },
@@ -319,7 +317,7 @@ async function commitVersionState(options: { packageIdentifier: string; state: s
 	for (let attempt = 1; ; attempt++) {
 		const expectedHeadOid = await getRepositoryHeadSha();
 		try {
-			await githubClient.graphql(updateStateMutation, { input: { ...input, expectedHeadOid } });
+			await github.graphql(updateStateMutation, { input: { ...input, expectedHeadOid } });
 			return;
 		} catch (error) {
 			if (attempt >= 3 || !staleHead.safeParse(error).success) {

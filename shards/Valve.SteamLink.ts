@@ -8,8 +8,7 @@ export default defineShard({
 	version: { source: 'display' },
 	state: { source: 'response-header', url, header: 'etag' },
 	urls: async () => {
-		const komac = await Anthelion.getKomac();
-		const { installers } = await komac.analyzeInstaller({ url, nestedInstallerMatches });
+		const { installers } = await Anthelion.komac.analyzeInstaller({ url, nestedInstallerMatches });
 		const version = Anthelion.parseString(installers[0]?.appsAndFeaturesEntries[0]?.displayVersion);
 		return [
 			{ url: `${base}/SteamLink-${version}.zip`, architecture: 'x86', nestedInstallerMatches },

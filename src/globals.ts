@@ -2,7 +2,7 @@ import { releaseNotesToPlainText } from '@unownplain/anthelion-komac';
 import ky from 'ky';
 import { z } from 'zod';
 
-import { config, getGithubClient, getKomac } from '@/config';
+import { config, github, komac } from '@/config';
 import { getLatestRelease, getReleaseByTag } from '@/github';
 import { compareVersions, getPath, htmlRegex, match, parseString } from '@/helpers';
 import { defineShard } from '@/schema/shard';
@@ -16,10 +16,10 @@ const helpers = Object.freeze({
 	htmlRegex,
 	match,
 	parseString,
-	getGithubClient,
+	github,
 	getLatestRelease,
 	getReleaseByTag,
-	getKomac,
+	komac,
 	targetRepository: config.github.targetRepository,
 	async pageMatch(options: Parameters<typeof pageMatch>[0]) {
 		return (await import('@/strategies')).pageMatch(options);

@@ -25,8 +25,7 @@ export default defineShard({
 		]),
 	replace: async ({ data: { release } }) => {
 		const { owner, repo, branch } = Anthelion.targetRepository;
-		const githubClient = await Anthelion.getGithubClient();
-		const { data: versions } = await githubClient.rest.repos.getContent({
+		const { data: versions } = await Anthelion.github.rest.repos.getContent({
 			owner,
 			repo,
 			ref: branch,

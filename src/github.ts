@@ -3,7 +3,7 @@ import { extname } from 'node:path';
 import { delay } from 'es-toolkit/promise/delay';
 import ky from 'ky';
 
-import { config, getGithubClient } from '@/config';
+import { config, github } from '@/config';
 import { compareVersions } from '@/helpers';
 
 const INSTALLER_EXTENSIONS = new Set(['.exe', '.msi', '.msix', '.msixbundle', '.appx', '.zip']);
@@ -110,14 +110,13 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 	} = options;
 	const isInstallerAsset = (name: string) =>
 		INSTALLER_EXTENSIONS.has(extname(name)) && (!assetRegex || name.search(assetRegex) !== -1);
-	const githubClient = await getGithubClient();
 	let release;
 
 	if (useLatestEndpoint) {
-		const { data } = await githubClient.rest.repos.getLatestRelease({ owner, repo });
+		const { data } = await github.rest.repos.getLatestRelease({ owner, repo });
 		release = data;
 	} else {
-		let { data: releases } = await githubClient.rest.repos.listReleases({
+		let { data: releases } = await github.rest.repos.listReleases({
 			owner,
 			repo,
 			per_page: perPage,
@@ -173,8 +172,7 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 
 export async function getReleaseByTag(options: GitHubRepository & { tag: string }) {
 	const { owner, repo, tag } = options;
-	const githubClient = await getGithubClient();
-	const { data } = await githubClient.rest.repos.getReleaseByTag({
+	const { data } = await github.rest.repos.getReleaseByTag({
 		owner,
 		repo,
 		tag,
@@ -192,8 +190,7 @@ export async function getRepositoryHeadSha() {
 
 	const { owner, repo, branch } = repository;
 
-	const githubClient = await getGithubClient();
-	const { data } = await githubClient.rest.repos.getCommit({
+	const { data } = await github.rest.repos.getCommit({
 		owner,
 		repo,
 		ref: branch,
@@ -215,8 +212,7 @@ export async function closeAllButMostRecentPR(packageIdentifier: string) {
 	await delay(10_000);
 
 	const { owner, repo } = config.github.targetRepository;
-	const githubClient = await getGithubClient();
-	const { viewer } = await githubClient.graphql<{ viewer: { login: string } }>(`
+	const { viewer } = await github.graphql<{ viewer: { login: string } }>(`
 		query {
 			viewer {
 				login
@@ -224,12 +220,12 @@ export async function closeAllButMostRecentPR(packageIdentifier: string) {
 		}
 	`);
 
-	const prSearch = await githubClient.rest.search.issuesAndPullRequests({
+	const prSearch = await github.rest.search.issuesAndPullRequests({
 		q: `${packageIdentifier} in:title is:pr author:${viewer.login} is:open repo:${owner}/${repo} sort:created-desc`,
 	});
 
 	for (const pr of prSearch.data.items.slice(1)) {
-		await githubClient.rest.pulls.update({
+		await github.rest.pulls.update({
 			owner,
 			repo,
 			pull_number: pr.number,

@@ -1,6 +1,7 @@
 import fs from '@rcompat/fs';
+import { Komac } from '@unownplain/anthelion-komac';
 import type { LanguageModel } from 'ai';
-import { once } from 'es-toolkit/function/once';
+import { Octokit } from 'octokit';
 import { z } from 'zod';
 
 const concurrencySchema = z.int().positive();
@@ -86,11 +87,5 @@ const komacOptions = {
 	downloadConcurrency: config.downloadConcurrency,
 };
 
-export const getGithubClient = once(async () => {
-	const { Octokit } = await import('octokit');
-	return new Octokit({ auth: config.github.token });
-});
-export const getKomac = once(async () => {
-	const { Komac } = await import('@unownplain/anthelion-komac');
-	return new Komac(komacOptions);
-});
+export const github = new Octokit({ auth: config.github.token });
+export const komac = new Komac(komacOptions);

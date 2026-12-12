@@ -6,7 +6,7 @@ import { limitAsync } from 'es-toolkit/promise/limitAsync';
 import ky from 'ky';
 import { z } from 'zod';
 
-import { config, getKomac } from '@/config';
+import { config, komac } from '@/config';
 import type { TemplateValues } from '@/helpers';
 import { dedent, getPath, isHttpUrl, parseString, resolveValuePlaceholders } from '@/helpers.ts';
 import {
@@ -219,7 +219,6 @@ async function resolveFromSource(
 				);
 			}
 
-			const komac = await getKomac();
 			return {
 				text: (await komac.getGithubReleaseNotes({ owner, repository: repo, tag })) ?? undefined,
 				url: `https://github.com/${owner}/${repo}/releases/tag/${tag}`,

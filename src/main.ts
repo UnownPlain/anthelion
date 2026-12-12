@@ -2,7 +2,7 @@ import fs from '@rcompat/fs';
 import ansis from 'ansis';
 import { limitAsync } from 'es-toolkit/promise/limitAsync';
 
-import { config, getKomac } from '@/config';
+import { config, komac } from '@/config';
 import { installFetchCache } from '@/fetch-cache';
 import { closeAllButMostRecentPR } from '@/github';
 import {
@@ -59,10 +59,9 @@ async function executePackage({ name, load }: PackageJob) {
 			typeof installer === 'string' ? installer : installer.url,
 		);
 		logger.details(shard.packageVersion, installerUrls);
-		const [releaseNotes, replace, komac] = await Promise.all([
+		const [releaseNotes, replace] = await Promise.all([
 			shard.releaseNotes(packageIdentifier, installerUrls),
 			shard.replace(),
-			getKomac(),
 		]);
 		const updateResult = await komac.updatePackage({
 			packageIdentifier,
