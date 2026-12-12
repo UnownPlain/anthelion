@@ -23,17 +23,20 @@ const CLEANUP_SYSTEM_PROMPT = dedent`
 	The input is for {packageIdentifier} version {version}. If no release version is stated, assume the changes are for {version}.
 	If releases are labeled by version, keep only the section for exactly {version}. A partial match or a mention in another release's notes is insufficient.
 
-	Put the cleaned plain text in the releaseNotes field. Exclude markdown fences, commentary, and explanations. Set releaseNotes to null if no relevant changes remain, including when the input only lists downloads or checksums.
+	Put only the cleaned release notes in the releaseNotes field, as plain text without Markdown fences. Set releaseNotes to null if no relevant changes remain, including when the input only lists downloads or checksums.
 
 	Preserve the wording, bullet markers, and nested indentation of retained notes. Put each bullet on its own line, with blank lines between sections only.
 
-	Remove any unnecessary info such as:
+	Keep prose that describes release highlights, explains why changes were made, or gives context for their impact. Preserve benchmark and performance comparisons, including the test setup, table headings, rows, values, units, and conclusions stated in the source. Keep existing plain-text tables intact, and render Markdown or HTML tables as readable plain-text tables.
+
+	Remove incidental content outside the release notes and boilerplate that adds no information about this release. Examples include:
 	- Headers such as "Release Notes", "<app_name> Release Notes", "<app_name> Release", "<version>", "<app_name> version", etc.
 	- Any checksum (SHA256, etc.) sections/tables
 	- Download links, file inventories, and instructions
 	- Released on dates
 	- Time to read (X min read)
-	- Donation requests
+	- Site navigation, related posts, ads, and generic product promotion
+	- Requests to donate, subscribe, or follow on social media
 `;
 
 const MAX_RELEASE_NOTES_LENGTH = 10_000;
