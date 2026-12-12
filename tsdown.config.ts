@@ -4,8 +4,9 @@ import zodCompiler from 'zod-compiler/rolldown';
 export default defineConfig([
 	{
 		entry: {
-			'schema/script-shard': 'src/schema/script-shard.ts',
+			'schema/shard': 'src/schema/shard.ts',
 			config: 'src/config.ts',
+			globals: 'src/globals.ts',
 			github: 'src/github.ts',
 			helpers: 'src/helpers.ts',
 			strategies: 'src/strategies.ts',

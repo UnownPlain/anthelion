@@ -1,9 +1,9 @@
 import { extname } from 'node:path';
 
-import { delay } from 'es-toolkit';
+import { delay } from 'es-toolkit/promise/delay';
 import ky from 'ky';
 
-import { config, githubClient } from '@/config';
+import { config, getGithubClient } from '@/config';
 import { compareVersions } from '@/helpers';
 
 const INSTALLER_EXTENSIONS = new Set(['.exe', '.msi', '.msix', '.msixbundle', '.appx', '.zip']);
@@ -16,11 +16,11 @@ type GitHubRepository = {
 
 type LatestReleaseOptions = GitHubRepository & {
 	kind?: 'stable' | 'prerelease' | 'all';
-	tagRegex?: string;
+	tagRegex?: RegExp;
 	useLatestEndpoint?: boolean;
 	sortByVersion?: boolean;
 	perPage?: number;
-	assetRegex?: string;
+	assetRegex?: RegExp;
 };
 
 type LatestFileCommitOptions = GitHubRepository & {
@@ -28,9 +28,9 @@ type LatestFileCommitOptions = GitHubRepository & {
 	path: string;
 };
 
-function versionFromTag(tag: string, tagPattern?: RegExp) {
+function versionFromTag(tag: string, tagRegex?: RegExp) {
 	const version = tag.replace(/^v/, '');
-	return tagPattern ? version.replace(tagPattern, '') : version;
+	return tagRegex ? version.replace(tagRegex, '') : version;
 }
 
 export async function getLatestFileCommit({
@@ -64,7 +64,7 @@ export async function getLatestReleaseFromRedirect({
 	owner,
 	repo,
 	tagRegex,
-}: GitHubRepository & { tagRegex?: string }) {
+}: GitHubRepository & { tagRegex?: RegExp }) {
 	const response = await ky.head(`https://github.com/${owner}/${repo}/releases/latest`, {
 		redirect: 'manual',
 		throwHttpErrors: false,
@@ -87,10 +87,8 @@ export async function getLatestReleaseFromRedirect({
 		throw new Error(`Unexpected GitHub release redirect: ${releaseUrl.href}`);
 	}
 
-	const tagPattern = tagRegex ? new RegExp(tagRegex) : undefined;
-
 	return {
-		version: versionFromTag(tag, tagPattern),
+		version: versionFromTag(tag, tagRegex),
 		tag: tag.replace(/^v/, ''),
 		rawTag: tag,
 		title: undefined,
@@ -110,10 +108,9 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 		perPage = 25,
 		assetRegex,
 	} = options;
-	const assetPattern = assetRegex ? new RegExp(assetRegex, 'i') : undefined;
-	const tagPattern = tagRegex ? new RegExp(tagRegex) : undefined;
 	const isInstallerAsset = (name: string) =>
-		INSTALLER_EXTENSIONS.has(extname(name)) && (!assetPattern || assetPattern.test(name));
+		INSTALLER_EXTENSIONS.has(extname(name)) && (!assetRegex || name.search(assetRegex) !== -1);
+	const githubClient = await getGithubClient();
 	let release;
 
 	if (useLatestEndpoint) {
@@ -137,22 +134,19 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 				break;
 		}
 
-		if (tagPattern) {
-			releases = releases.filter((release) => tagPattern.test(release.tag_name));
+		if (tagRegex) {
+			releases = releases.filter((release) => release.tag_name.search(tagRegex) !== -1);
 		}
 
 		if (sortByVersion) {
 			releases = releases.filter(
 				(release) =>
 					!release.draft &&
-					/^\d+(?:\.\d+)*$/.test(versionFromTag(release.tag_name, tagPattern)) &&
-					(!assetPattern || release.assets.some((asset) => isInstallerAsset(asset.name))),
+					/^\d+(?:\.\d+)*$/.test(versionFromTag(release.tag_name, tagRegex)) &&
+					(!assetRegex || release.assets.some((asset) => isInstallerAsset(asset.name))),
 			);
 			releases.sort((a, b) =>
-				compareVersions(
-					versionFromTag(b.tag_name, tagPattern),
-					versionFromTag(a.tag_name, tagPattern),
-				),
+				compareVersions(versionFromTag(b.tag_name, tagRegex), versionFromTag(a.tag_name, tagRegex)),
 			);
 		}
 
@@ -164,7 +158,7 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 	}
 
 	return {
-		version: versionFromTag(release.tag_name, tagPattern),
+		version: versionFromTag(release.tag_name, tagRegex),
 		tag: release.tag_name.replace(/^v/, ''),
 		rawTag: release.tag_name,
 		title: release.name,
@@ -179,6 +173,7 @@ export async function getLatestRelease(options: LatestReleaseOptions) {
 
 export async function getReleaseByTag(options: GitHubRepository & { tag: string }) {
 	const { owner, repo, tag } = options;
+	const githubClient = await getGithubClient();
 	const { data } = await githubClient.rest.repos.getReleaseByTag({
 		owner,
 		repo,
@@ -197,22 +192,30 @@ export async function getRepositoryHeadSha() {
 
 	const { owner, repo, branch } = repository;
 
+	const githubClient = await getGithubClient();
 	const { data } = await githubClient.rest.repos.getCommit({
 		owner,
 		repo,
 		ref: branch,
+		// Octokit only forwards cache options through a custom fetch.
+		request: {
+			fetch: (url: string, init: RequestInit) => fetch(url, { ...init, cache: 'no-store' }),
+		},
 	});
 
 	return data.sha;
 }
 
 export async function closeAllButMostRecentPR(packageIdentifier: string) {
-	if (config.dryRun) return;
+	if (config.dryRun) {
+		return;
+	}
 
 	// Wait for GitHub API to update
 	await delay(10_000);
 
 	const { owner, repo } = config.github.targetRepository;
+	const githubClient = await getGithubClient();
 	const { viewer } = await githubClient.graphql<{ viewer: { login: string } }>(`
 		query {
 			viewer {

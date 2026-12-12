@@ -1,7 +1,7 @@
 # Using Anthelion from another repository
 
 Anthelion can be installed as a pinned Git dependency. Keep the consuming repository's shards in
-`shards/json` and `shards/script`; Anthelion resolves those paths from the current working directory.
+`shards/{PACKAGE_IDENTIFIER}.ts` relative to the current working directory.
 
 ```json
 {
@@ -31,7 +31,7 @@ Anthelion loads `anthelion.config.ts` from the current working directory. Runtim
 
 | Setting                   | Purpose                                                  | Default                                                                                                    |
 | ------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `shardsDirectory`         | Directory containing `json` and `script` shards          | `shards`; config only                                                                                      |
+| `shardsDirectory`         | Directory containing TypeScript shards                   | `shards`; config only                                                                                      |
 | `concurrency`             | Maximum concurrent shard runs                            | `256`; config only                                                                                         |
 | `dryRunConcurrency`       | Shard concurrency cap for full dry runs                  | `16`; config only                                                                                          |
 | `downloadConcurrency`     | Maximum concurrent installer downloads/analysis in komac | Available CPUs; config only                                                                                |
@@ -92,39 +92,60 @@ is loaded once per process. Without a config file or `releaseNotes.model`, clean
 and cleaned release notes are omitted. Anthelion does not select a provider from API-key
 environment variables; provider-specific settings belong in the consuming repository's config.
 
-For stateful providers, `releaseNotes.model` can be a function returning a new model for each
+For stateful providers, `releaseNotes.model` can be a sync or async function returning a new model for each
 cleanup. Follow-up requests reuse that model and append messages to the same conversation history,
 so concurrent packages keep separate conversations.
 
 ## Writing shards
 
-JSON shards use the published schema URL for completion and validation. TypeScript shards can import
-the public helpers and use `defineShard` for return-value IntelliSense:
+The CLI provides `defineShard` and the `Anthelion` helpers before loading any shard.
+Bun loads the files directly. Type-check definitions before running the CLI.
+For editor completion and type checking, add `anthelion/globals` to the existing
+`compilerOptions.types` list in your `tsconfig.json`. For example,
+
+```json
+{
+	"compilerOptions": {
+		"module": "preserve",
+		"types": ["node", "anthelion/globals"]
+	}
+}
+```
+
+Standalone scripts and tests that load shard files directly can initialize the same
+globals once with `import 'anthelion/globals';` before importing any shards.
+
+A single package exports a `defineShard` object. To share logic across related packages,
+export a map of package IDs to definitions in `shards/{PREFIX}.Group.ts`. See
+[Updating multiple packages](CONTRIBUTING.md#updating-multiple-packages).
+
+To migrate an old JSON shard, remove `$schema` and wrap its fields in `export default defineShard({...})`.
+Convert `regex` and `assetRegex` strings to regex literals with the `i` flag and
+`tagRegex` strings to case-sensitive literals. For dynamic HTML patterns, use
+`Anthelion.htmlRegex` in a release-notes callback.
+Move script discovery into `strategy` and keep computed fields as callbacks. Move both kinds
+of file directly into the shards directory and use the `.ts` extension.
+
+For example, this shard strips a conditional
+build suffix while retaining the upstream tag for the installer URLs.
 
 ```ts
-import { defineShard } from 'anthelion';
-import { getLatestReleaseFromRedirect } from 'anthelion/github';
-import { match } from 'anthelion/helpers';
-
-export default defineShard(async () => {
-	const release = await getLatestReleaseFromRedirect({
-		owner: 'git-for-windows',
-		repo: 'git',
-	});
-	const {
-		groups: [baseVersion, buildNumber],
-	} = match(release.tag, /^(\d+(?:\.\d+)+)\.windows\.(\d+)$/);
-	const version = buildNumber === '1' ? baseVersion : `${baseVersion}.${buildNumber}`;
-
-	return {
-		version,
-		urls: () => [
-			`https://github.com/git-for-windows/git/releases/download/${release.rawTag}/MinGit-${version}-32-bit.zip`,
-			`https://github.com/git-for-windows/git/releases/download/${release.rawTag}/MinGit-${version}-64-bit.zip`,
-			`https://github.com/git-for-windows/git/releases/download/${release.rawTag}/MinGit-${version}-arm64.zip`,
-		],
-	};
+export default defineShard({
+	strategy: 'github-release',
+	github: { owner: 'git-for-windows', repo: 'git' },
+	version: ({ github }) => {
+		const {
+			groups: [base, build],
+		} = Anthelion.match(github.tag, /^(\d+(?:\.\d+)+)\.windows\.(\d+)$/i);
+		return build === '1' ? base : `${base}.${build}`;
+	},
+	urls: ['32-bit', '64-bit', 'arm64'].map(
+		(arch) =>
+			`https://github.com/git-for-windows/git/releases/download/{github.rawTag}/MinGit-{packageVersion}-${arch}.zip`,
+	),
+	releaseNotes: { source: 'github', cleanup: true },
 });
 ```
 
-See the [Shard Guide](CONTRIBUTING.md) for strategies, release notes, and testing guidance.
+See the [Shard Guide](CONTRIBUTING.md#adding-callbacks) for callback timing, custom
+strategies, release notes, and testing guidance.

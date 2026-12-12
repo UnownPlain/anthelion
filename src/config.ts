@@ -1,15 +1,17 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-import { Komac } from '@unownplain/anthelion-komac';
+import fs from '@rcompat/fs';
 import type { LanguageModel } from 'ai';
-import { Octokit } from 'octokit';
+import { once } from 'es-toolkit/function/once';
 import { z } from 'zod';
 
 const concurrencySchema = z.int().positive();
 const repositorySchema = z.object({ owner: z.string(), repo: z.string(), branch: z.string() });
-const configSchema = z.object({
+const modelSchema = z.custom<LanguageModel | (() => LanguageModel | Promise<LanguageModel>)>(
+	(model) =>
+		typeof model === 'function' ||
+		typeof model === 'string' ||
+		(typeof model === 'object' && model !== null && 'doGenerate' in model),
+);
+const configSchema = z.strictObject({
 	shardsDirectory: z.string().default('shards'),
 	concurrency: concurrencySchema.default(256),
 	dryRunConcurrency: concurrencySchema.default(16),
@@ -32,16 +34,17 @@ const configSchema = z.object({
 		.optional(),
 	releaseNotes: z
 		.object({
-			model: z.custom<LanguageModel | (() => LanguageModel)>(),
+			model: modelSchema,
 			concurrency: concurrencySchema.default(1),
 		})
 		.optional(),
 });
 
 export type AnthelionConfig = z.input<typeof configSchema>;
-const configPath = resolve('anthelion.config.ts');
+const configFile = fs.ref('anthelion.config.ts');
 const userConfig = configSchema.parse(
-	existsSync(configPath) ? (await import(pathToFileURL(configPath).href)).default : {},
+	(await configFile.exists()) ? await configFile.import('default') : {},
+	{ jitless: true },
 );
 const [owner, repo] = process.env.GITHUB_REPOSITORY?.split('/') ?? [];
 const repository =
@@ -86,8 +89,14 @@ if (config.github.forkOwner) {
 	delete process.env.KOMAC_FORK_OWNER;
 }
 
-export const githubClient = new Octokit({ auth: config.github.token });
-export const komac = new Komac({
-	githubToken: config.github.token,
-	downloadConcurrency: config.downloadConcurrency,
+export const getGithubClient = once(async () => {
+	const { Octokit } = await import('octokit');
+	return new Octokit({ auth: config.github.token });
+});
+export const getKomac = once(async () => {
+	const { Komac } = await import('@unownplain/anthelion-komac');
+	return new Komac({
+		githubToken: config.github.token,
+		downloadConcurrency: config.downloadConcurrency,
+	});
 });

@@ -1,18 +1,16 @@
 import fs from '@rcompat/fs';
-import {
-	type PullRequest,
-	type UpdatePackageRequest,
-	type UpdatePackageResult,
-} from '@unownplain/anthelion-komac';
+import type { PullRequest, UpdatePackageResult } from '@unownplain/anthelion-komac';
 import { bgRed, blue, green, magenta, redBright, yellow } from 'ansis';
+import get from 'es-toolkit/compat/get';
+import { limitAsync } from 'es-toolkit/promise/limitAsync';
 import ky from 'ky';
-import { z, ZodError } from 'zod';
+import { z } from 'zod';
 
-import { config, githubClient, komac } from '@/config';
+import { config, getGithubClient, getKomac } from '@/config';
 import { getRepositoryHeadSha } from '@/github.ts';
 
 export class Logger {
-	private logs: string[] = [];
+	private logs: Array<string> = [];
 
 	log(line: string) {
 		this.logs.push(line);
@@ -36,9 +34,7 @@ export class Logger {
 	}
 
 	flush() {
-		for (const line of this.logs) {
-			console.log(line);
-		}
+		console.log(this.logs.join('\n'));
 		this.logs = [];
 	}
 
@@ -70,7 +66,7 @@ export class Logger {
 		this.log(redBright(formatError(error)));
 	}
 
-	details(version: string, urls: string[]) {
+	details(version: string, urls: Array<string>) {
 		this.log(`Version: ${version}`);
 		this.log(`URLs: ${urls.join(' ')}\n`);
 	}
@@ -92,11 +88,6 @@ function formatDuration(milliseconds: number) {
 }
 
 function formatError(error: unknown) {
-	if (error instanceof ZodError) {
-		const prettyError = z.prettifyError(error);
-		return error.stack ? `${prettyError}\n\n${error.stack}` : prettyError;
-	}
-
 	if (error instanceof Error) {
 		return error.stack ?? error.message;
 	}
@@ -112,14 +103,17 @@ export function compareVersions(a: string, b: string) {
 	for (let i = 0; i < maxLength; i++) {
 		const numA = partsA[i] ?? 0;
 		const numB = partsB[i] ?? 0;
-		if (numA !== numB) return numA - numB;
+		if (numA !== numB) {
+			return numA - numB;
+		}
 	}
 
 	return 0;
 }
 
+const trimmedString = z.string().trim();
 export function parseString(value: unknown) {
-	return z.string().parse(value).trim();
+	return trimmedString.parse(value);
 }
 
 export function getShardTarget(shardName: string) {
@@ -131,42 +125,58 @@ export function getShardTarget(shardName: string) {
 	};
 }
 
-export function getPath(value: unknown, path: string, defaultValue?: unknown): unknown {
-	return (
-		path.split('.').reduce((acc, key) => (acc as Record<string, unknown>)?.[key], value) ??
-		defaultValue
-	);
+export function getPath(value: unknown, path: string): string;
+export function getPath<T>(value: unknown, path: string, schema: z.ZodType<T>): T;
+export function getPath(value: unknown, path: string, schema: z.ZodType = trimmedString) {
+	return schema.parse(get(value, path.split('.')));
 }
+
+const scalar = z.union([z.string(), z.number()]).optional();
+export type TemplateValues = { version: string; packageVersion?: string };
 
 export function isHttpUrl(value: string) {
-	return z.url().safeParse(value).success;
+	return URL.canParse(value);
 }
 
-export function resolveValuePlaceholders(template: string, values: Record<string, unknown>) {
+export function resolveValuePlaceholders(template: string, values: TemplateValues) {
+	if (!template.includes('{')) {
+		return template;
+	}
 	const VALUE_PLACEHOLDER_REGEX =
 		/\{([A-Za-z_]\w*(?:\.(?:[A-Za-z_]\w*|\d+))*)(?:\|([^|{}]*)\|([^{}]*))?\}/g;
 
-	return template.replaceAll(VALUE_PLACEHOLDER_REGEX, (placeholder, path, from, to) => {
-		const value = getPath(values, path);
-		if (typeof value !== 'string') {
-			throw new Error(`Unable to resolve placeholder ${placeholder}`);
-		}
-		return from ? value.replaceAll(from, to ?? '') : value;
-	});
+	return template.replaceAll(
+		VALUE_PLACEHOLDER_REGEX,
+		(placeholder, path: string, from?: string, to?: string) => {
+			const value =
+				path === 'version' || path === 'packageVersion'
+					? values[path]
+					: getPath(values, path, scalar);
+			if (value === undefined) {
+				throw new Error(`Unable to resolve placeholder ${placeholder}`);
+			}
+			return from ? String(value).replaceAll(from, to ?? '') : String(value);
+		},
+	);
 }
 
+// Interpolated versions and captures must match literally, including dots and plus signs.
+export function htmlRegex(parts: TemplateStringsArray, ...values: Array<string>) {
+	return new RegExp(String.raw(parts, ...values.map((value) => RegExp.escape(value))), 'i');
+}
+
+const capturesSchema = z.tuple([z.string()], z.string());
 export function match(value: unknown, regex: RegExp, errorMessage = 'Regex match not found') {
 	const globalRegex = regex.global ? regex : new RegExp(regex.source, `${regex.flags}g`);
 	const matches = Array.from(parseString(value).matchAll(globalRegex));
 	const groups = matches.flatMap((match) => match.slice(1));
-	const validated = z.array(z.string()).parse(groups);
 
-	if (validated.length === 0) {
+	if (!groups.length) {
 		throw new Error(errorMessage);
 	}
 
 	return {
-		groups: validated as [string, ...string[]],
+		groups: capturesSchema.parse(groups),
 		captures: matches[0]?.groups ?? {},
 	};
 }
@@ -176,10 +186,15 @@ export async function isStateMatching(options: {
 	state: string;
 	ignoreQuotes?: boolean;
 }) {
-	if (config.dryRun) return;
+	if (config.dryRun) {
+		return;
+	}
 	const versionStatePath = `version-state/${options.packageIdentifier}`;
-	const storedVersion = (await fs.ref(versionStatePath).text()).trim();
-
+	const file = fs.ref(versionStatePath);
+	if (!(await file.exists())) {
+		return false;
+	}
+	const storedVersion = (await file.text()).trim();
 	if (options.ignoreQuotes) {
 		return options.state.replaceAll(/["']/g, '') === storedVersion.replaceAll(/["']/g, '');
 	}
@@ -194,7 +209,9 @@ export async function checkVersionInRepo(options: {
 	font?: boolean;
 	ignoreOtherPrs?: boolean;
 }) {
-	if (config.dryRun) return false;
+	if (config.dryRun) {
+		return false;
+	}
 	const logger = options.logger ?? new Logger();
 
 	const { owner, repo, branch } = config.github.targetRepository;
@@ -240,6 +257,7 @@ export async function checkVersionInRepo(options: {
 		return true;
 	}
 
+	const komac = await getKomac();
 	const existingPR = await komac.findPullRequest({
 		packageIdentifier: options.packageIdentifier,
 		version: options.version,
@@ -257,71 +275,68 @@ export async function checkVersionInRepo(options: {
 	return false;
 }
 
-export async function updateVersionState(options: { packageIdentifier: string; state: string }) {
-	if (config.dryRun) return;
+const updateStateMutation = `
+	mutation UpdateFile($input: CreateCommitOnBranchInput!) {
+		createCommitOnBranch(input: $input) { commit { url } }
+	}
+`;
+
+const staleHead = z.object({
+	errors: z
+		.array(
+			z.union([
+				z.object({ type: z.literal('STALE_DATA') }),
+				z.object({ message: z.string().regex(/^Expected branch to point to /i) }),
+			]),
+		)
+		.min(1),
+});
+
+// Serialize the head read and commit together. Other processes can still advance the branch.
+export const updateVersionState = limitAsync(commitVersionState, 1);
+
+async function commitVersionState(options: { packageIdentifier: string; state: string }) {
+	if (config.dryRun) {
+		return;
+	}
 	const repository = config.github.repository;
-	if (!repository) throw new Error('Set github.repository in anthelion.config.ts');
+	if (!repository) {
+		throw new Error('Set github.repository in anthelion.config.ts');
+	}
 	const { owner, repo, branch } = repository;
 
-	const versionStatePath = `version-state/${options.packageIdentifier}`;
-	const mutation = `
-		mutation UpdateFile($input: CreateCommitOnBranchInput!) {
-			createCommitOnBranch(input: $input) {
-				commit {
-					url
-				}
+	const githubClient = await getGithubClient();
+	const input = {
+		branch: { repositoryNameWithOwner: `${owner}/${repo}`, branchName: branch },
+		message: { headline: `[ci skip] ${options.packageIdentifier}: update version state` },
+		fileChanges: {
+			additions: [
+				{ path: `version-state/${options.packageIdentifier}`, contents: btoa(options.state) },
+			],
+		},
+	};
+
+	for (let attempt = 1; ; attempt++) {
+		const expectedHeadOid = await getRepositoryHeadSha();
+		try {
+			await githubClient.graphql(updateStateMutation, { input: { ...input, expectedHeadOid } });
+			return;
+		} catch (error) {
+			if (attempt >= 3 || !staleHead.safeParse(error).success) {
+				throw error;
 			}
 		}
-	`;
-
-	await githubClient.graphql(mutation, {
-		input: {
-			branch: {
-				repositoryNameWithOwner: `${owner}/${repo}`,
-				branchName: branch,
-			},
-			message: {
-				headline: `[ci skip] ${options.packageIdentifier}: update version state`,
-			},
-			fileChanges: {
-				additions: [
-					{
-						path: versionStatePath,
-						contents: btoa(options.state),
-					},
-				],
-			},
-			expectedHeadOid: await getRepositoryHeadSha(),
-		},
-	});
+	}
 }
 
 export function normalizeVersion(version: string, remove?: string) {
-	const normalized = version.startsWith('v') ? version.substring(1) : version;
+	const normalized = version.startsWith('v') ? version.slice(1) : version;
 	return remove ? normalized.replaceAll(remove, '') : normalized;
-}
-
-export function resolveDataBackedUrls(options: {
-	installers: UpdatePackageRequest['installers'];
-	data: unknown;
-}) {
-	return options.installers.map((installer) => {
-		if (typeof installer === 'string') {
-			return isHttpUrl(installer) ? installer : parseString(getPath(options.data, installer));
-		}
-
-		return {
-			...installer,
-			url: isHttpUrl(installer.url)
-				? installer.url
-				: parseString(getPath(options.data, installer.url)),
-		};
-	});
 }
 
 type TemplateValue = string | number | bigint | boolean | null | undefined;
 
-export function dedent(strings: TemplateStringsArray, ...values: TemplateValue[]) {
+export function dedent(strings: TemplateStringsArray, ...values: Array<TemplateValue>) {
 	let text = strings[0] ?? '';
 
 	for (let i = 0; i < values.length; i++) {

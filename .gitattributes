@@ -1,5 +1,4 @@
 # Auto-detect text files and normalize to LF
 * text=auto
 
-shards/script/*.disabled linguist-language=TypeScript
-shards/json/*.disabled linguist-language=JSON
+shards/*.ts.disabled linguist-language=TypeScript

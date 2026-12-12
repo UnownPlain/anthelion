@@ -13,12 +13,16 @@
 		"dist"
 	],
 	"type": "module",
-	"main": "./dist/schema/script-shard.js",
-	"types": "./dist/script-shard.d.ts",
+	"main": "./dist/schema/shard.js",
+	"types": "./dist/shard.d.ts",
 	"exports": {
 		".": {
-			"types": "./dist/script-shard.d.ts",
-			"default": "./dist/schema/script-shard.js"
+			"types": "./dist/shard.d.ts",
+			"default": "./dist/schema/shard.js"
+		},
+		"./globals": {
+			"types": "./dist/globals.d.ts",
+			"default": "./dist/globals.js"
 		},
 		"./config": {
 			"types": "./dist/config.d.ts",
@@ -48,8 +52,7 @@
 		"test:shard": "bun run --experimental-http2-fetch src/test.ts",
 		"build:ext": "tsdown",
 		"fmt": "bun --bun oxfmt",
-		"lint": "bun --bun oxlint --type-check --type-aware",
-		"gen:schema": "bun run src/schema/generate.ts && bun fmt"
+		"lint": "bun --bun oxlint --type-check --type-aware"
 	},
 	"dependencies": {
 		"@rcompat/fs": "0.42.0",
@@ -64,7 +67,8 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@types/bun": "1.4.5",
+		"@cloudflare/oxlint-config": "0.2.0",
+		"@types/node": "26.6.5",
 		"oxfmt": "0.82.0",
 		"oxlint": "1.97.0",
 		"tsdown": "0.23.9",

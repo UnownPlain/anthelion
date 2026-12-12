@@ -1,380 +1,35 @@
-import { join, resolve } from 'node:path';
-
-import fs, { type FileRef } from '@rcompat/fs';
-import { parseYaml, type UpdatePackageRequest } from '@unownplain/anthelion-komac';
+import fs from '@rcompat/fs';
 import ansis from 'ansis';
-import { limitAsync } from 'es-toolkit';
-import ky from 'ky';
+import { limitAsync } from 'es-toolkit/promise/limitAsync';
 
-import { config, komac } from '@/config';
+import { config, getKomac } from '@/config';
 import { installFetchCache } from '@/fetch-cache';
-import {
-	closeAllButMostRecentPR,
-	getLatestFileCommit,
-	getLatestRelease,
-	getLatestReleaseFromRedirect,
-} from '@/github';
+import { closeAllButMostRecentPR } from '@/github';
 import {
 	checkVersionInRepo,
-	getPath,
 	getShardTarget,
 	isStateMatching,
 	Logger,
-	normalizeVersion,
-	parseString,
-	resolveDataBackedUrls,
-	resolveValuePlaceholders,
 	updateVersionState,
 } from '@/helpers';
-import { resolveReleaseNotes } from '@/release-notes';
-import { JsonShardSchema, Strategy } from '@/schema/json-shard';
-import { ScriptShardResult } from '@/schema/script-shard';
-import {
-	appinstaller,
-	electronBuilder,
-	json,
-	msDownloadCenter,
-	pageMatch,
-	redirectMatch,
-	sortVersions,
-	sourceforge,
-	tauri,
-	toDesktop,
-	xml,
-} from '@/strategies';
+import { packageJobs } from '@/packages';
+import type { PackageJob } from '@/packages';
+import { resolveShard } from '@/shard';
 
 installFetchCache();
 
-export const SCRIPTS_FOLDER = 'script';
-export const JSON_FOLDER = 'json';
-
-type ResolvedShard = {
-	version: UpdatePackageRequest['version'];
-	templateVersion: string;
-	urls: () => UpdatePackageRequest['installers'] | Promise<UpdatePackageRequest['installers']>;
-	releaseNotes: ReturnType<typeof ScriptShardResult.parse>['releaseNotes'];
-	replace?: boolean;
-	versionToCheck?: string;
-	ignoreOtherPrs?: boolean;
-	state?: {
-		value: string;
-		ignoreQuotes?: boolean;
-	};
-	githubTag?: string;
-	github?: {
-		owner: string;
-		repo: string;
-	};
-	templateValues?: Record<string, unknown>;
-};
-
-type ShardVersion = ReturnType<typeof ScriptShardResult.parse>['version'];
-
-type ResolvedJsonStrategy = Pick<ResolvedShard, 'urls'> & {
-	version: ShardVersion;
-	githubTag?: string;
-	templateValues?: Record<string, unknown>;
-};
-
-async function executeShard(file: FileRef) {
+async function executePackage({ name, load }: PackageJob) {
 	const logger = new Logger();
 	const start = performance.now();
 
-	logger.run(file.name);
+	logger.run(name);
 
 	try {
-		const { packageIdentifier, font } = getShardTarget(file.base);
-		let shard: ResolvedShard;
+		const target = getShardTarget(name);
+		const { packageIdentifier, font } = target;
 
-		if (file.name.endsWith('ts')) {
-			const module = await file.import();
-			const { version, urls, releaseNotes, replace, skipPrCheck, ignoreOtherPrs, state } =
-				ScriptShardResult.parse(await module.default());
-			const templateVersion = typeof version === 'string' ? parseString(version) : version.source;
-
-			shard = {
-				version: typeof version === 'string' ? version : version.source,
-				templateVersion,
-				urls,
-				releaseNotes,
-				replace,
-				versionToCheck: !skipPrCheck && typeof version === 'string' ? version : undefined,
-				ignoreOtherPrs,
-				state: state ? { value: state } : undefined,
-			};
-		} else {
-			const jsonShard = JsonShardSchema.parse(await file.json());
-			const initialUrls = jsonShard.urls ?? [];
-			let resolvedStrategy: ResolvedJsonStrategy;
-
-			switch (jsonShard.strategy) {
-				case Strategy.GithubRelease: {
-					const github = jsonShard.github;
-					const latest =
-						github.method === undefined || github.method === 'redirect'
-							? await getLatestReleaseFromRedirect(github)
-							: await getLatestRelease({
-									...github,
-									useLatestEndpoint: github.method === 'api-latest',
-									sortByVersion: github.method === 'api-sort',
-								});
-					const useReleaseAssets = jsonShard.urls === undefined;
-
-					resolvedStrategy = {
-						version: latest.version,
-						urls: () => {
-							const releaseUrls = useReleaseAssets ? latest.urls() : [];
-
-							if (useReleaseAssets && releaseUrls.length === 0) {
-								throw new Error('No URLs found in GitHub release');
-							}
-
-							return initialUrls.concat(releaseUrls);
-						},
-						githubTag: latest.rawTag,
-						templateValues: {
-							github: {
-								version: latest.version,
-								tag: latest.tag,
-								rawTag: latest.rawTag,
-								title: latest.title,
-							},
-						},
-					};
-					break;
-				}
-				case Strategy.GithubCommit: {
-					const commit = await getLatestFileCommit(jsonShard.github);
-
-					resolvedStrategy = {
-						version: commit,
-						urls: () => initialUrls,
-						templateValues: {
-							github: {
-								commit,
-							},
-						},
-					};
-					break;
-				}
-				case Strategy.AppInstaller: {
-					const result = await appinstaller(jsonShard.appinstaller);
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => (jsonShard.urls ? initialUrls : result.urls),
-					};
-					break;
-				}
-				case Strategy.ElectronBuilder: {
-					const result = await electronBuilder(jsonShard.electronBuilder);
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => (jsonShard.urls ? initialUrls : result.urls),
-					};
-					break;
-				}
-				case Strategy.Tauri: {
-					const result = await tauri(jsonShard.tauri);
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () =>
-							jsonShard.urls
-								? resolveDataBackedUrls({ installers: initialUrls, data: result.data })
-								: result.urls,
-						templateValues: { data: result.data },
-					};
-					break;
-				}
-				case Strategy.ToDesktop: {
-					const result = await toDesktop(jsonShard.todesktop);
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () =>
-							jsonShard.urls
-								? resolveDataBackedUrls({ installers: initialUrls, data: result.data })
-								: result.urls,
-						templateValues: { data: result.data },
-					};
-					break;
-				}
-				case Strategy.MsDownloadCenter: {
-					const result = await msDownloadCenter({
-						...jsonShard.msDownloadCenter,
-						regex: jsonShard.msDownloadCenter.regex
-							? new RegExp(jsonShard.msDownloadCenter.regex, 'i')
-							: undefined,
-					});
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () =>
-							jsonShard.urls
-								? resolveDataBackedUrls({ installers: initialUrls, data: result.data })
-								: result.urls,
-						templateValues: { data: result.data },
-					};
-					break;
-				}
-				case Strategy.PageMatch: {
-					const { version, captures } = await pageMatch({
-						...jsonShard.pageMatch,
-						regex: new RegExp(jsonShard.pageMatch.regex, 'i'),
-					});
-
-					resolvedStrategy = {
-						version,
-						urls: () => initialUrls,
-						templateValues: {
-							captures,
-						},
-					};
-					break;
-				}
-				case Strategy.SortVersions: {
-					const result = await sortVersions({
-						...jsonShard.sortVersions,
-						regex: new RegExp(jsonShard.sortVersions.regex, 'i'),
-					});
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => initialUrls,
-					};
-					break;
-				}
-				case Strategy.Json: {
-					const result = await json(jsonShard.json);
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => resolveDataBackedUrls({ installers: initialUrls, data: result.data }),
-						templateValues: {
-							data: result.data,
-						},
-					};
-					break;
-				}
-				case Strategy.RedirectMatch: {
-					const result = await redirectMatch({
-						...jsonShard.redirectMatch,
-						regex: new RegExp(jsonShard.redirectMatch.regex, 'i'),
-					});
-
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => (jsonShard.urls ? initialUrls : initialUrls.concat(result.urls)),
-						templateValues: {
-							captures: result.captures,
-						},
-					};
-					break;
-				}
-				case Strategy.SourceForge:
-					resolvedStrategy = {
-						version: (await sourceforge(jsonShard.sourceforge)).version,
-						urls: () => initialUrls,
-					};
-					break;
-				case Strategy.Yaml: {
-					const response = await ky(jsonShard.yaml.url).text();
-					// This is set to failsafe so incorrectly quoted values aren't parsed as numbers
-					const yaml = parseYaml(response, 'failsafe');
-
-					resolvedStrategy = {
-						version: parseString(getPath(yaml, jsonShard.yaml.path)),
-						urls: () => resolveDataBackedUrls({ installers: initialUrls, data: yaml }),
-						templateValues: {
-							data: yaml,
-						},
-					};
-					break;
-				}
-				case Strategy.Xml: {
-					const result = await xml(jsonShard.xml);
-					resolvedStrategy = {
-						version: result.version,
-						urls: () => resolveDataBackedUrls({ installers: initialUrls, data: result.data }),
-						templateValues: { data: result.data },
-					};
-					break;
-				}
-				case Strategy.Static:
-					resolvedStrategy = {
-						version: jsonShard.version,
-						urls: () => initialUrls,
-					};
-					break;
-			}
-
-			const detectedTemplateVersion =
-				typeof resolvedStrategy.version === 'string'
-					? normalizeVersion(resolvedStrategy.version, jsonShard.versionRemove)
-					: resolvedStrategy.version.source;
-			const resolvedTemplateValues = {
-				...('templateValues' in resolvedStrategy ? resolvedStrategy.templateValues : undefined),
-				version: detectedTemplateVersion,
-			};
-			const versionOverride = jsonShard.version;
-			const version = normalizeVersion(
-				typeof versionOverride === 'string'
-					? resolveValuePlaceholders(versionOverride, resolvedTemplateValues)
-					: resolvedTemplateValues.version,
-				jsonShard.versionRemove,
-			);
-			const templateValues = {
-				...resolvedTemplateValues,
-				packageVersion: version,
-			};
-			let state: string | undefined;
-
-			if (jsonShard.state) {
-				switch (jsonShard.state.source) {
-					case 'value':
-						state = resolveValuePlaceholders(jsonShard.state.value, templateValues);
-						break;
-					case 'response-header': {
-						const url = resolveValuePlaceholders(jsonShard.state.url, templateValues);
-						const response = await ky(url, {
-							method: jsonShard.state.method ?? 'head',
-						});
-						const value = response.headers.get(jsonShard.state.header);
-
-						if (!value) {
-							throw new Error(`No ${jsonShard.state.header} header found`);
-						}
-
-						state = value;
-						break;
-					}
-				}
-			}
-
-			const ignoreStateQuotes =
-				jsonShard.state?.source === 'response-header' &&
-				jsonShard.state.header.toLowerCase() === 'etag';
-
-			shard = {
-				version: typeof versionOverride === 'object' ? versionOverride.source : version,
-				templateVersion: version,
-				urls: resolvedStrategy.urls,
-				releaseNotes: jsonShard.releaseNotes,
-				replace: jsonShard.replace,
-				versionToCheck: version,
-				ignoreOtherPrs: jsonShard.ignoreOtherPrs,
-				state: state ? { value: state, ignoreQuotes: ignoreStateQuotes } : undefined,
-				githubTag: 'githubTag' in resolvedStrategy ? resolvedStrategy.githubTag : undefined,
-				github:
-					jsonShard.strategy === Strategy.GithubRelease
-						? { owner: jsonShard.github.owner, repo: jsonShard.github.repo }
-						: undefined,
-				templateValues,
-			};
-		}
-
+		const definition = await load();
+		const shard = await resolveShard(definition);
 		if (
 			shard.state &&
 			(await isStateMatching({
@@ -384,55 +39,36 @@ async function executeShard(file: FileRef) {
 			}))
 		) {
 			logger.stateMatches();
-			return { identifier: file.name, updateResult: null };
+			return;
 		}
 
 		if (
 			shard.versionToCheck !== undefined &&
 			(await checkVersionInRepo({
 				version: shard.versionToCheck,
-				packageIdentifier,
+				...target,
 				logger,
-				font,
-				ignoreOtherPrs: shard.ignoreOtherPrs,
+				ignoreOtherPrs: definition.ignoreOtherPrs,
 			}))
 		) {
-			return { identifier: file.name, updateResult: null };
+			return;
 		}
 
-		const templateValues = {
-			version: shard.templateVersion,
-			...shard.templateValues,
-			packageVersion: shard.templateVersion,
-		};
-		const resolvedInstallers = (await shard.urls()).map((installer) =>
-			typeof installer === 'string'
-				? resolveValuePlaceholders(installer, templateValues)
-				: { ...installer, url: resolveValuePlaceholders(installer.url, templateValues) },
-		);
+		const resolvedInstallers = await shard.installers();
 		const installerUrls = resolvedInstallers.map((installer) =>
 			typeof installer === 'string' ? installer : installer.url,
 		);
-
-		logger.details(shard.templateVersion, installerUrls);
-
-		const releaseNotes =
-			typeof shard.releaseNotes === 'function'
-				? await shard.releaseNotes()
-				: await resolveReleaseNotes(
-						shard.releaseNotes,
-						packageIdentifier,
-						shard.templateVersion,
-						installerUrls,
-						shard.githubTag,
-						shard.github,
-						templateValues,
-					);
+		logger.details(shard.packageVersion, installerUrls);
+		const [releaseNotes, replace, komac] = await Promise.all([
+			shard.releaseNotes(packageIdentifier, installerUrls),
+			shard.replace(),
+			getKomac(),
+		]);
 		const updateResult = await komac.updatePackage({
 			packageIdentifier,
 			version: shard.version,
 			installers: resolvedInstallers,
-			replace: shard.replace ? { target: 'latest' } : undefined,
+			replace: replace ? { target: 'latest' } : undefined,
 			releaseNotes,
 			packageKind: font ? 'font' : 'auto',
 			mode: config.dryRun ? 'generate' : 'submit',
@@ -440,7 +76,7 @@ async function executeShard(file: FileRef) {
 
 		logger.logUpdateResult(updateResult);
 
-		if (shard.replace) {
+		if (replace) {
 			await closeAllButMostRecentPR(packageIdentifier);
 		}
 
@@ -448,117 +84,73 @@ async function executeShard(file: FileRef) {
 			await updateVersionState({ packageIdentifier, state: shard.state.value });
 		}
 
-		return {
-			identifier: file.name,
-			updateResult,
-		};
-	} catch (e) {
-		logger.error(file.name, e);
-		throw e;
+		return updateResult;
+	} catch (error) {
+		logger.error(name, error);
+		throw error;
 	} finally {
-		logger.duration(file.name, performance.now() - start);
+		logger.duration(name, performance.now() - start);
 		logger.blankLine();
 		logger.flush();
 	}
 }
 
-export async function runAllShards(testShards?: string[]) {
-	const shardsDirectory = resolve(config.shardsDirectory);
-	async function listShards(directory: string): Promise<FileRef[]> {
-		const ref = fs.ref(directory);
-		return (await ref.exists()) ? ref.list() : [];
-	}
-
-	const scripts = await listShards(join(shardsDirectory, SCRIPTS_FOLDER));
-	const json = await listShards(join(shardsDirectory, JSON_FOLDER));
-	let shards: FileRef[] = scripts.concat(json).filter((file) => file.extension !== '.disabled');
-
-	if (testShards) {
-		shards = shards.filter((shard) => {
-			const { packageIdentifier } = getShardTarget(shard.base);
-			return testShards.includes(shard.base) || testShards.includes(packageIdentifier);
-		});
-	}
-
-	if (shards.length === 0) {
-		console.log(ansis.red`Error: No shards found`);
+export async function runAllShards(testShards?: Array<string>) {
+	const jobs = await packageJobs(config.shardsDirectory, testShards);
+	if (jobs.length === 0) {
+		console.log(ansis.red`Error: No packages found`);
 		process.exit(1);
 	}
 
-	console.log(`Found ${shards.length} shards to run\n`);
+	console.log(`Found ${jobs.length} packages to run\n`);
 
 	const results = await Promise.allSettled(
-		shards.map(limitAsync(executeShard, config.concurrency)),
+		jobs.map(limitAsync(executePackage, config.concurrency)),
 	);
 
-	const failures = results.flatMap((result, i) => {
-		const file = shards[i];
-		if (result.status !== 'rejected' || !file) return [];
-		return [{ result, file }];
-	});
-
-	const completed = `✅ Run completed: ${shards.length - failures.length}/${shards.length} shards successful`;
-
+	const failures = results.filter((result) => result.status === 'rejected').length;
+	const completed = `Run completed: ${results.length - failures}/${results.length} packages successful`;
+	console.log(failures ? ansis.red(`❌ ${completed}`) : ansis.green(`✅ ${completed}`));
 	if (config.stepSummary) {
-		const generatedManifests = results.flatMap((result) => {
-			if (result.status !== 'fulfilled') return [];
-			const updateResult = result.value.updateResult;
-			if (!updateResult || updateResult.manifests.length === 0) return [];
-
-			return [updateResult];
-		});
-
-		const runErrors = failures
-			.map(
-				(failedShard) =>
-					`### ❌ Error in ${failedShard.file.name}\n\`\`\`\n${ansis.strip(failedShard.result.reason.message)}\n\`\`\`\n`,
-			)
-			.join('');
-
-		const summarySections = ['# Summary', '', completed];
-
-		if (generatedManifests.length > 0) {
-			summarySections.push('', '## Generated Manifests', '');
-
-			for (const update of generatedManifests) {
-				summarySections.push(
-					`### ${update.package.identifier}`,
-					`Version: ${update.package.version}`,
-					`Pull Request: ${update.pullRequest?.url ?? 'Dry Run'}`,
-					`Diff View: ${update.pullRequest?.diffUrl ?? 'Dry Run'}`,
-					'',
-					'<details>',
-					'<summary>Manifests</summary>',
-					'',
+		const updates: Array<string> = [];
+		const errors: Array<string> = [];
+		for (const [i, result] of results.entries()) {
+			if (result.status === 'rejected') {
+				const reason: unknown = result.reason;
+				errors.push(
+					`### ❌ Error in ${jobs[i]?.name}\n\`\`\`\n${ansis.strip(reason instanceof Error ? reason.message : String(reason))}\n\`\`\`\n`,
 				);
-
-				for (const manifest of update.manifests) {
-					summarySections.push(
-						`#### ${manifest.path}`,
-						'',
-						'```yaml',
-						manifest.yaml.trimEnd(),
-						'```',
-						'',
-					);
-				}
-
-				summarySections.push('</details>', '');
+				continue;
 			}
+			const update = result.value;
+			if (!update?.manifests.length) {
+				continue;
+			}
+			updates.push(
+				`### ${update.package.identifier}`,
+				`Version: ${update.package.version}`,
+				`Pull Request: ${update.pullRequest?.url ?? 'Dry Run'}`,
+				`Diff View: ${update.pullRequest?.diffUrl ?? 'Dry Run'}`,
+				'',
+				'<details>',
+				'<summary>Manifests</summary>',
+				'',
+			);
+			for (const manifest of update.manifests) {
+				updates.push(`#### ${manifest.path}`, '', '```yaml', manifest.yaml.trimEnd(), '```', '');
+			}
+			updates.push('</details>', '');
 		}
-
-		if (runErrors) {
-			summarySections.push('', '## Run Errors', '', runErrors);
+		const lines = ['# Summary', '', completed];
+		if (updates.length) {
+			lines.push('', '## Generated Manifests', '', ...updates);
 		}
-
-		const summary = summarySections.join('\n');
-
-		await fs.ref(config.stepSummary).write(summary);
+		if (errors.length) {
+			lines.push('', '## Run Errors', '', ...errors);
+		}
+		await fs.ref(config.stepSummary).write(lines.join('\n'));
 	}
-
-	console.log(completed);
-
-	return failures.length;
+	return failures;
 }
 
 if (import.meta.main) {

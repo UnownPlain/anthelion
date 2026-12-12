@@ -1,31 +1,29 @@
-import {
-	parseYaml,
-	type ReleaseNotesInput,
-	releaseNotesToPlainText,
-} from '@unownplain/anthelion-komac';
-import { generateText, type ModelMessage, Output, type ToolSet } from 'ai';
-import { limitAsync } from 'es-toolkit';
+import { parseYaml, releaseNotesToPlainText } from '@unownplain/anthelion-komac';
+import type { ReleaseNotesInput } from '@unownplain/anthelion-komac';
+import { generateText, Output } from 'ai';
+import type { ModelMessage, ToolSet } from 'ai';
+import { limitAsync } from 'es-toolkit/promise/limitAsync';
 import ky from 'ky';
 import { z } from 'zod';
 
-import { config, komac } from '@/config';
+import { config, getKomac } from '@/config';
+import type { TemplateValues } from '@/helpers';
 import { dedent, getPath, isHttpUrl, parseString, resolveValuePlaceholders } from '@/helpers.ts';
 import {
 	browserRenderingOptionsSchema,
 	browserRenderingResponseSchema,
-	type BrowserRenderingOptions,
 } from '@/schema/browser-rendering';
-import {
-	releaseNotesSchema,
-	ReleaseNotesSource,
-	type NestedReleaseNotesSource,
-	type ReleaseNotesConfig,
-} from '@/schema/release-notes';
+import type { BrowserRenderingOptions } from '@/schema/browser-rendering';
+import { releaseNotesSchema, ReleaseNotesSource } from '@/schema/release-notes';
+import type { NestedReleaseNotesSource, ReleaseNotesConfig } from '@/schema/release-notes';
 
 const CLEANUP_SYSTEM_PROMPT = dedent`
 	Your goal is to format release notes from HTML, markdown, XML, or unclean text into plain text suitable for viewing in terminals.
 
-	Put the cleaned plain text in the releaseNotes field. Exclude markdown fences, commentary, and explanations. Set releaseNotes to null if the input has no change notes for the requested package and version, including when it only lists downloads or checksums.
+	The input is for {packageIdentifier} version {version}. If no release version is stated, assume the changes are for {version}.
+	If releases are labeled by version, keep only the section for exactly {version}. A partial match or a mention in another release's notes is insufficient.
+
+	Put the cleaned plain text in the releaseNotes field. Exclude markdown fences, commentary, and explanations. Set releaseNotes to null if no relevant changes remain, including when the input only lists downloads or checksums.
 
 	Preserve the wording, bullet markers, and nested indentation of retained notes. Put each bullet on its own line, with blank lines between sections only.
 
@@ -35,21 +33,16 @@ const CLEANUP_SYSTEM_PROMPT = dedent`
 	- Download links, file inventories, and instructions
 	- Released on dates
 	- Time to read (X min read)
-
-	The requested package is {packageIdentifier} and the exact release version is {version}. Include only notes explicitly identified as belonging to that version.
-	Set releaseNotes to null if there is no exact release match. A partial version match or a mention in another release's notes is insufficient.
+	- Donation requests
 `;
 
 const MAX_RELEASE_NOTES_LENGTH = 10_000;
 const cleanupOutput = Output.object({ schema: z.object({ releaseNotes: z.string().nullable() }) });
 
 type SourceConfig = Extract<NonNullable<ReleaseNotesConfig>, { source: ReleaseNotesSource }>;
-type DataSourceConfig = Extract<
-	SourceConfig,
-	{ source: ReleaseNotesSource.Json | ReleaseNotesSource.Yaml }
->;
+type DataSourceConfig = Extract<SourceConfig, { source: 'json' | 'yaml' }>;
 
-type Cleanup = typeof generateText<ToolSet, Record<string, unknown>, typeof cleanupOutput>;
+type Cleanup = typeof generateText<ToolSet, Record<string, never>, typeof cleanupOutput>;
 let cleanup: Cleanup | undefined;
 
 export async function cleanupReleaseNotes(
@@ -57,6 +50,7 @@ export async function cleanupReleaseNotes(
 	version: string,
 	packageIdentifier: string,
 	characterLimit?: number,
+	githubReleaseUrl?: string,
 ) {
 	const cleanupConfig = config.releaseNotes;
 	if (!cleanupConfig?.model) {
@@ -64,14 +58,17 @@ export async function cleanupReleaseNotes(
 	}
 	cleanup ??= limitAsync<Cleanup>(generateText, cleanupConfig.concurrency);
 	const model =
-		typeof cleanupConfig.model === 'function' ? cleanupConfig.model() : cleanupConfig.model;
+		typeof cleanupConfig.model === 'function' ? await cleanupConfig.model() : cleanupConfig.model;
 
-	const system = CLEANUP_SYSTEM_PROMPT.replaceAll('{version}', version).replaceAll(
+	const prompt = CLEANUP_SYSTEM_PROMPT.replaceAll('{version}', version).replaceAll(
 		'{packageIdentifier}',
 		packageIdentifier,
 	);
+	const system = githubReleaseUrl
+		? `${prompt}\nThe input is the body of the exact GitHub release at ${githubReleaseUrl}. Keep its changes even if the body omits the version.`
+		: prompt;
 	const options = { model, system, output: cleanupOutput };
-	const messages: ModelMessage[] = [
+	const messages: Array<ModelMessage> = [
 		{ role: 'user', content: limitLength(releaseNotes, characterLimit) },
 	];
 	let result = await cleanup({ ...options, messages: [...messages] });
@@ -161,7 +158,7 @@ async function resolveNestedReleaseNotes(
 		config.source === ReleaseNotesSource.Json
 			? await ky(sourceUrl).json()
 			: parseYaml(await ky(sourceUrl).text());
-	let rawReleaseNotes = parseString(getPath(response, config.path));
+	let rawReleaseNotes = getPath(response, config.path);
 	let url: string | undefined;
 
 	if (isHttpUrl(rawReleaseNotes)) {
@@ -177,7 +174,7 @@ async function resolveNestedReleaseNotes(
 
 function resolveSourceUrls(
 	config: { sourceUrl: string; releaseNotesUrl?: string },
-	values: Record<string, unknown>,
+	values: TemplateValues,
 ) {
 	const sourceUrl = resolveValuePlaceholders(config.sourceUrl, values);
 	const url = config.releaseNotesUrl
@@ -189,7 +186,7 @@ function resolveSourceUrls(
 
 async function resolveFromSource(
 	config: SourceConfig,
-	values: Record<string, unknown>,
+	values: TemplateValues,
 	githubTag?: string,
 	github?: { owner: string; repo: string },
 ): Promise<ReleaseNotesInput> {
@@ -199,10 +196,11 @@ async function resolveFromSource(
 		case ReleaseNotesSource.PlainText: {
 			const { sourceUrl, url } = resolveSourceUrls(config, values);
 			const response = await ky(sourceUrl).text();
-			const htmlRegex = 'regex' in config && config.regex;
-			const content = htmlRegex
-				? new RegExp(resolveValuePlaceholders(htmlRegex, values), 'i').exec(response)?.[1]
-				: response;
+			const regex = 'regex' in config && config.regex;
+			if (regex) {
+				regex.lastIndex = 0;
+			}
+			const content = regex ? regex.exec(response)?.[1] : response;
 			const text = content ? await formatReleaseNotes(content, config.source) : undefined;
 
 			return { text, url };
@@ -223,6 +221,7 @@ async function resolveFromSource(
 				);
 			}
 
+			const komac = await getKomac();
 			return {
 				text: (await komac.getGithubReleaseNotes({ owner, repository: repo, tag })) ?? undefined,
 				url: `https://github.com/${owner}/${repo}/releases/tag/${tag}`,
@@ -261,13 +260,13 @@ export async function resolveReleaseNotes(
 	releaseNotes: unknown,
 	packageIdentifier: string,
 	version: string,
-	installerUrls: string[],
+	installerUrls: Array<string>,
 	githubTag?: string,
 	github?: {
 		owner: string;
 		repo: string;
 	},
-	templateValues: Record<string, unknown> = {},
+	templateValues: TemplateValues = { version },
 ): Promise<ReleaseNotesInput | undefined> {
 	const releaseNotesConfig = releaseNotesSchema.parse(releaseNotes);
 
@@ -275,7 +274,7 @@ export async function resolveReleaseNotes(
 		return;
 	}
 
-	const values = { version, ...templateValues };
+	const values = templateValues;
 
 	if (!('source' in releaseNotesConfig)) {
 		return {
@@ -306,6 +305,7 @@ export async function resolveReleaseNotes(
 			version,
 			packageIdentifier,
 			'characterLimit' in releaseNotesConfig ? releaseNotesConfig.characterLimit : undefined,
+			releaseNotesConfig.source === ReleaseNotesSource.Github ? notes.url : undefined,
 		);
 	}
 

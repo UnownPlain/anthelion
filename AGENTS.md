@@ -5,15 +5,14 @@ source of truth for shard selection, version detection, installer URLs, regexes,
 release notes.
 
 Anthelion is a TypeScript project that uses Bun to update packages in the WinGet Community
-Repository. Source code is in `src`, and package shards are in `shards/json` and `shards/script`.
-Prefer a JSON shard whenever the update can be expressed declaratively.
+Repository. Source code is in `src`, and package shards are in `shards/*.ts`.
+Prefer a built-in strategy whenever the update can be expressed declaratively.
 
 ## Commands
 
 - Test one shard: `bun test:shard {SHARD_NAME} --dry-run`
 - Lint and type-check: `bun lint`
 - Format: `bun fmt`
-- Regenerate the JSON schema after changing `src/schema/json-shard.ts`: `bun gen:schema`
 - Run unit tests: `bun test:unit`
 - Fetch a package's latest WinGet manifest: `komac show {PACKAGE_IDENTIFIER}`
 - Fetch it from WSL: `GITHUB_TOKEN=$(gh auth token) komac show {PACKAGE_IDENTIFIER}`

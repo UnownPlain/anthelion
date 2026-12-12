@@ -18,8 +18,6 @@ const REQUEST_INIT_PROPERTIES = new Set([
 	'window',
 ]);
 
-type Fetch = (input: string | URL | Request, init?: BunFetchRequestInit) => Promise<Response>;
-
 type CachedResponse = {
 	controller: AbortController;
 	consumers: number;
@@ -47,7 +45,9 @@ function waitForResponse(
 	response: Promise<Response>,
 	signal: AbortSignal | null,
 ): Promise<Response> {
-	if (!signal) return response;
+	if (!signal) {
+		return response;
+	}
 
 	return new Promise<Response>((resolve, reject) => {
 		const abort = () => reject(signal.reason);
@@ -73,7 +73,7 @@ function waitForResponse(
 	});
 }
 
-export function createCachedFetch(fetch: Fetch): Fetch {
+export function createCachedFetch(fetch: typeof globalThis.fetch): typeof globalThis.fetch {
 	const responses = new Map<string, CachedResponse>();
 
 	function deleteResponse(key: string, token: symbol) {
@@ -82,12 +82,8 @@ export function createCachedFetch(fetch: Fetch): Fetch {
 		}
 	}
 
-	const cachedFetch = async (
-		input: string | URL | Request,
-		init?: BunFetchRequestInit,
-	): Promise<Response> => {
-		const request =
-			input instanceof Request ? new Request(input, init) : new Request(input.toString(), init);
+	return async (input, init) => {
+		const request = new Request(input, init);
 		if (
 			!CACHEABLE_METHODS.has(request.method) ||
 			request.cache === 'no-cache' ||
@@ -135,7 +131,7 @@ export function createCachedFetch(fetch: Fetch): Fetch {
 
 		cachedResponse.consumers++;
 		try {
-			return (await waitForResponse(cachedResponse.response, request.signal)).clone() as Response;
+			return (await waitForResponse(cachedResponse.response, request.signal)).clone();
 		} finally {
 			cachedResponse.consumers--;
 			if (cachedResponse.consumers === 0 && cachedResponse.isPending()) {
@@ -144,19 +140,14 @@ export function createCachedFetch(fetch: Fetch): Fetch {
 			}
 		}
 	};
-
-	return cachedFetch;
 }
 
-let installedFetch: Fetch | undefined;
+let installedFetch: typeof fetch | undefined;
 
 export function installFetchCache() {
 	if (!installedFetch) {
-		const originalFetch = globalThis.fetch;
-		installedFetch = createCachedFetch(originalFetch.bind(globalThis));
-		globalThis.fetch = Object.assign(installedFetch, {
-			preconnect: originalFetch.preconnect.bind(originalFetch),
-		});
+		installedFetch = createCachedFetch(globalThis.fetch.bind(globalThis));
+		globalThis.fetch = installedFetch;
 	}
 
 	return installedFetch;
