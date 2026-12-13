@@ -7,7 +7,7 @@ export default defineShard({
 		'https://download.microsoft.com/download/143fe9b7-9e20-4683-961e-656261c16943/OneLake_{version}.msix',
 		{
 			url: 'https://download.microsoft.com/download/143fe9b7-9e20-4683-961e-656261c16943/OneLake_{version}.msix?p',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: ({ version }) => ({

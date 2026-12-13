@@ -8,7 +8,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://bin.extensis.com/ExtensisConnect-W-{version}.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: ({ packageVersion }) => ({

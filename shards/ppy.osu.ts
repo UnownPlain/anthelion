@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/ppy/osu/releases/download/{version}/install.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

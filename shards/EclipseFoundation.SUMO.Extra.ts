@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://sumo.dlr.de/releases/{version}/sumo-win64extra-{version}.msi',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

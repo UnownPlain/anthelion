@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/SaladTechnologies/salad-applications/releases/download/{version}/Salad-{version}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: {

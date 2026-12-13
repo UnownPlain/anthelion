@@ -14,7 +14,7 @@ export default defineShard({
 	},
 	state: ({ data }) => data,
 	urls: [
-		{ url: `${base}/zen.installer.exe`, architecture: 'x64' },
+		{ url: `${base}/zen.installer.exe`, overrides: { Architecture: 'x64' } },
 		`${base}/zen.installer-arm64.exe`,
 	],
 	replace: true,

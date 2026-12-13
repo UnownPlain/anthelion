@@ -14,7 +14,12 @@ const windowsDownloads = (name: string) => async () => {
 export default {
 	'Ubiquiti.UniFiNetworkServer': defineShard({
 		strategy: windowsDownloads('UniFi Network Application'),
-		urls: [{ url: 'https://dl.ui.com/unifi/{version}/UniFi-installer.exe', architecture: 'x64' }],
+		urls: [
+			{
+				url: 'https://dl.ui.com/unifi/{version}/UniFi-installer.exe',
+				overrides: { Architecture: 'x64' },
+			},
+		],
 	}),
 	'Ubiquiti.UniFiOSServer': defineShard({
 		strategy: windowsDownloads('UniFi OS Server'),

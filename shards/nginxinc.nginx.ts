@@ -8,7 +8,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://nginx.org/download/nginx-{version}.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: {

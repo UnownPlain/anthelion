@@ -20,5 +20,5 @@ export default defineShard({
 		}
 		return { version: latest.version, data: latest };
 	},
-	urls: [{ url: 'url', architecture: 'x64' }],
+	urls: [{ url: 'url', overrides: { Architecture: 'x64' } }],
 });

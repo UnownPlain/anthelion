@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://releases.fontba.se/win/FontBase-{version}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

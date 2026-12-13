@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/mcuee/libusb-win32/releases/download/release_{version}/libusb-win32-devel-filter-{version}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	versionRemove: 'release_',

@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/activescott/lessmsi/releases/download/v{version}/lessmsi-v{version}.zip',
-			architecture: 'x86',
+			overrides: { Architecture: 'x86' },
 		},
 	],
 	releaseNotes: {

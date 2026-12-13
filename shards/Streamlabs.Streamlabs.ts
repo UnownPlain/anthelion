@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://slobs-cdn.streamlabs.com/Streamlabs+Desktop+Setup+{version}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

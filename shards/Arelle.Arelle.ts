@@ -8,7 +8,7 @@ export default defineShard({
 		'https://github.com/Arelle/Arelle/releases/download/{version}/arelle-win-{version}.exe',
 		{
 			url: 'https://github.com/Arelle/Arelle/releases/download/{version}/arelle-win-{version}.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

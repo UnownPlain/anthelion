@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://images.nvidia.com/content/geforce/technologies/frameview/FrameView_{version}/FrameViewSetup.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: {

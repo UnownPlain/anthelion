@@ -17,7 +17,10 @@ export default defineShard({
 		return { version: { source: 'display' }, data: { release, assets } };
 	},
 	urls: ({ data }) =>
-		data.assets.map((asset) => ({ url: asset.browser_download_url, architecture: 'x64' })),
+		data.assets.map((asset) => ({
+			url: asset.browser_download_url,
+			overrides: { Architecture: 'x64' },
+		})),
 	state: ({ data: { release, assets } }) =>
 		JSON.stringify([
 			release.rawTag,

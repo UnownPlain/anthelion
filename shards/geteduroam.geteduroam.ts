@@ -8,7 +8,7 @@ export default defineShard({
 		'https://github.com/geteduroam/windows-app/releases/download/v{version}/geteduroam.exe',
 		{
 			url: 'https://github.com/geteduroam/windows-app/releases/download/v{version}/geteduroam_arm.exe',
-			architecture: 'arm64',
+			overrides: { Architecture: 'arm64' },
 		},
 	],
 });

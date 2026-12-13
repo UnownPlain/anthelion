@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/kopia/kopia/releases/download/v{version}/KopiaUI-Setup-{version}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

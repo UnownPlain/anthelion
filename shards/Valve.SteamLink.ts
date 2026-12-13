@@ -11,7 +11,11 @@ export default defineShard({
 		const { installers } = await Anthelion.komac.analyzeInstaller({ url, nestedInstallerMatches });
 		const version = Anthelion.parseString(installers[0]?.appsAndFeaturesEntries[0]?.displayVersion);
 		return [
-			{ url: `${base}/SteamLink-${version}.zip`, architecture: 'x86', nestedInstallerMatches },
+			{
+				url: `${base}/SteamLink-${version}.zip`,
+				overrides: { Architecture: 'x86' },
+				nestedInstallerMatches,
+			},
 		];
 	},
 });

@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/mcuee/libusbk/releases/download/V{version}/libusbK-{version}-setup.exe',
-			architecture: 'x86',
+			overrides: { Architecture: 'x86' },
 		},
 	],
 	versionRemove: 'V',

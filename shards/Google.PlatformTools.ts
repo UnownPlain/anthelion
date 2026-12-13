@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://dl.google.com/android/repository/platform-tools_r{version}-win.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: ({ version }) => ({

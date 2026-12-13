@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/JordanSchlick/OpenStorm/releases/download/{version}/OpenStorm-{version}-Windows.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

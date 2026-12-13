@@ -8,7 +8,7 @@ export default defineShard({
 		'https://github.com/azahar-emu/azahar/releases/download/{version}/azahar-windows-msys2-{version}-installer.exe',
 		{
 			url: 'https://github.com/azahar-emu/azahar/releases/download/{version}/azahar-windows-msys2-{version}.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://download.virtualbox.org/virtualbox/{version}/VirtualBox-{version}-{captures.build}-Win.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

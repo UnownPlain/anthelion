@@ -7,11 +7,11 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://oliverbetz.de/cms/files/Artikel/ExifTool-for-Windows/ExifTool_install_{version}_32.exe',
-			architecture: 'x86',
+			overrides: { Architecture: 'x86' },
 		},
 		{
 			url: 'https://oliverbetz.de/cms/files/Artikel/ExifTool-for-Windows/ExifTool_install_{version}_64.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

@@ -7,11 +7,11 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://download.racket-lang.org/releases/{version}/installers/racket-{version}-x86_64-win32-cs.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 		{
 			url: 'https://download.racket-lang.org/releases/{version}/installers/racket-{version}-arm64-win32-cs.exe',
-			architecture: 'arm64',
+			overrides: { Architecture: 'arm64' },
 		},
 	],
 });

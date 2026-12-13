@@ -60,13 +60,13 @@ test('Android Studio shares the feed and generates each available channel once w
 			packageIdentifier: 'Google.AndroidStudio',
 			version: '1.0',
 			mode: 'generate',
-			installers: [{ url: stable, architecture: 'x64' }],
+			installers: [{ url: stable, overrides: { Architecture: 'x64' } }],
 		},
 		{
 			packageIdentifier: 'Google.AndroidStudio.Beta',
 			version: '2.0',
 			mode: 'generate',
-			installers: [{ url: beta, architecture: 'x64' }],
+			installers: [{ url: beta, overrides: { Architecture: 'x64' } }],
 		},
 	]);
 });

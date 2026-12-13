@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/tutao/tutanota/releases/download/tutanota-desktop-release-{version}/tutanota-desktop-win.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: {

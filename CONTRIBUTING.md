@@ -675,12 +675,12 @@ https://example.com/{version|.|-}/example.exe
 
 This replaces every `.` in the version with `-`.
 
-Use an installer object to override the architecture detected by komac:
+Use WinGet manifest field names in `overrides`. Komac calculates `InstallerSha256` and does not allow overriding it. For example, to correct architecture detection:
 
 ```ts
 urls: [
-	{ url: 'https://example.com/download/windows-32.zip', architecture: 'x86' },
-	{ url: 'https://example.com/download/windows-64.zip', architecture: 'x64' },
+	{ url: 'https://example.com/download/windows-32.zip', overrides: { Architecture: 'x86' } },
+	{ url: 'https://example.com/download/windows-64.zip', overrides: { Architecture: 'x64' } },
 ],
 ```
 

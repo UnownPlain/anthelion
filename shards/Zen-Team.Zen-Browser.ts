@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/zen-browser/desktop/releases/download/{version}/zen.installer.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 		'https://github.com/zen-browser/desktop/releases/download/{version}/zen.installer-arm64.exe',
 	],

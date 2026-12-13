@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://releases.epilogue.co/desktop/playback/{version}/release/windows/playback-setup.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

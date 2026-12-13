@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://engine.steelseriescdn.com/SteelSeriesGG{version}Setup.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

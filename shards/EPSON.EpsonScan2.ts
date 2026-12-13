@@ -8,7 +8,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://download.epson-europe.com/pub/{captures.installer}',
-			architecture: 'x86',
+			overrides: { Architecture: 'x86' },
 		},
 	],
 });

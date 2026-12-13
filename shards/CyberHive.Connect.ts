@@ -8,7 +8,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://pkgs.cyberhive.com/windows/stable/cyberhive-connect_{version}-{captures.build}.exe',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 	releaseNotes: ({ version }) => ({

@@ -14,7 +14,7 @@ export default defineShard({
 		}
 		return { version: product.version, data: product.package };
 	},
-	urls: [{ url: 'url', architecture: 'x64' }],
+	urls: [{ url: 'url', overrides: { Architecture: 'x64' } }],
 	releaseNotes: {
 		releaseNotesUrl:
 			'https://www.articulatesupport.com/article/Articulate-360-Desktop-App-Version-History',

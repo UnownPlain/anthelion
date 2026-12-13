@@ -25,7 +25,12 @@ export const urlsSchema = z
 			z.string(),
 			z.object({
 				url: z.string(),
-				architecture: z.enum(['x86', 'x64', 'arm', 'arm64', 'neutral']).optional(),
+				overrides: z
+					.looseObject({
+						Architecture: z.enum(['x86', 'x64', 'arm', 'arm64', 'neutral']).optional(),
+						InstallerSha256: z.never().optional(),
+					})
+					.optional(),
 				nestedInstallerMatches: z.array(z.string().min(1)).min(1).optional(),
 			}),
 		]),

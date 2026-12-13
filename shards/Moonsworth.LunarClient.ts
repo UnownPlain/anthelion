@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://launcherupdates.lunarclientcdn.com/Lunar%20Client%20v{version}.exe',
-			architecture: 'neutral',
+			overrides: { Architecture: 'neutral' },
 		},
 	],
 });

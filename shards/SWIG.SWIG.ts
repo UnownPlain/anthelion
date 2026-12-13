@@ -7,7 +7,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://prdownloads.sourceforge.net/swig/swigwin-{version}.zip',
-			architecture: 'x64',
+			overrides: { Architecture: 'x64' },
 		},
 	],
 });

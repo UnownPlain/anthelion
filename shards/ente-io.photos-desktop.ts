@@ -6,7 +6,7 @@ export default defineShard({
 	urls: [
 		{
 			url: 'https://github.com/ente/photos-desktop/releases/download/v{version}/ente-{version}.exe',
-			architecture: 'x86',
+			overrides: { Architecture: 'x86' },
 		},
 		'https://github.com/ente/photos-desktop/releases/download/v{version}/ente-{version}-x64.exe',
 		'https://github.com/ente/photos-desktop/releases/download/v{version}/ente-{version}-arm64.exe',
