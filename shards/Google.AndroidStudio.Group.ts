@@ -13,7 +13,15 @@ function androidStudio(channel: 'Release' | 'RC' | 'Canary') {
 			}
 			return { version: release.version, data: { link } };
 		},
-		urls: [{ url: 'link', overrides: { Architecture: 'x64' } }],
+		urls: [
+			{
+				url: 'link',
+				overrides: {
+					Architecture: 'x64',
+					...(channel !== 'Release' && { AppsAndFeaturesEntries: [] }),
+				},
+			},
+		],
 		releaseNotes: { releaseNotesUrl: 'https://androidstudio.googleblog.com/' },
 	});
 }
