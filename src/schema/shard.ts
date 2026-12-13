@@ -1,3 +1,4 @@
+import type { InstallerOverrides } from '@unownplain/anthelion-komac';
 import { z } from 'zod';
 
 import type { getLatestRelease, getLatestReleaseFromRedirect } from '@/github';
@@ -19,18 +20,19 @@ import type {
 import type { ReleaseNotesInput } from './release-notes';
 
 // These schemas validate results from discovery and callbacks at execution time.
+// Komac validates the remaining manifest fields when it parses the installer.
+const overridesSchema: z.ZodType<InstallerOverrides, InstallerOverrides> = z.looseObject({
+	Architecture: z.enum(['x86', 'x64', 'arm', 'arm64', 'neutral']).optional(),
+	InstallerSha256: z.never().optional(),
+});
+
 export const urlsSchema = z
 	.array(
 		z.union([
 			z.string(),
 			z.object({
 				url: z.string(),
-				overrides: z
-					.looseObject({
-						Architecture: z.enum(['x86', 'x64', 'arm', 'arm64', 'neutral']).optional(),
-						InstallerSha256: z.never().optional(),
-					})
-					.optional(),
+				overrides: overridesSchema.optional(),
 				nestedInstallerMatches: z.array(z.string().min(1)).min(1).optional(),
 			}),
 		]),

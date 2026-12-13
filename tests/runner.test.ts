@@ -1,7 +1,9 @@
 import type { UpdatePackageRequest } from '@unownplain/anthelion-komac';
 import { Octokit } from 'octokit';
-import { afterAll, beforeEach, expect, test, vi } from 'vitest';
+import { afterAll, beforeEach, expect, expectTypeOf, test, vi } from 'vitest';
 import { z } from 'zod';
+
+import { urlsSchema } from '@/schema/shard';
 
 const config = {
 	shardsDirectory: 'shards',
@@ -40,6 +42,17 @@ beforeEach(() => {
 afterAll(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
+});
+
+test('shard URLs expose Komac installer types and preserve partial ARP overrides', () => {
+	expectTypeOf<z.input<typeof urlsSchema>>().toEqualTypeOf<UpdatePackageRequest['installers']>();
+	const urls = [
+		{
+			url: 'https://example.com/app.msi',
+			overrides: { AppsAndFeaturesEntries: [{ UpgradeCode: null }] },
+		},
+	];
+	expect(urlsSchema.parse(urls)).toEqual(urls);
 });
 
 test('Android Studio shares the feed and generates each available channel once when Canary is missing', async () => {
