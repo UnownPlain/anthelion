@@ -1,16 +1,17 @@
 export default defineShard({
 	strategy: 'page-match',
 	pageMatch: {
-		url: 'https://www.mitec.cz/wp/mee/',
+		url: 'https://www.mitec.cz/xml/vh_exe.xml',
 		regex:
-			/class="changelog-scroll-wrapper"[^>]*>\s*<table\b[^>]*>\s*<tr>\s*<td\b[^>]*>\s*<font\b[^>]*>\s*<b>(\d+(?:\.\d+)+)<\/b>/i,
+			/<VH>\s*<RECORD>\s*<VERSION>(?<version>\d+(?:\.\d+)+)<\/VERSION>(?<notes>[\s\S]*?)<\/RECORD>/i,
 	},
-	urls: ['https://www.mitec.cz/wp/files/EXE.zip'],
-	releaseNotes: ({ version }) => ({
-		source: 'html',
-		sourceUrl: 'https://www.mitec.cz/wp/mee/#vh',
-		regex: Anthelion.htmlRegex`(<tr>\s*<td\b[^>]*>\s*<font\b[^>]*>\s*<b>${version}</b>\s*</font>\s*</td>\s*<td\b[^>]*>[\s\S]*?</td>\s*</tr>\s*<tr>\s*<td\b[^>]*>\s*<table\b[\s\S]*?</table>\s*</td>\s*</tr>)`,
-		characterLimit: 8000,
+	urls: ['https://www.mitec.cz/files/EXE.zip'],
+	releaseNotes: ({ captures }) => ({
+		releaseNotes: Array.from(
+			Anthelion.parseString(captures.notes).matchAll(/<LINE>([^<]+)<\/LINE>/gi),
+			([, line]) => line,
+		).join('\n'),
+		releaseNotesUrl: 'https://www.mitec.cz/mee.html#vh',
 	}),
 	replace: true,
 });
