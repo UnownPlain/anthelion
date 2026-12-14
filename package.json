@@ -32,6 +32,10 @@
 			"types": "./dist/github.d.ts",
 			"default": "./dist/github.js"
 		},
+		"./packages": {
+			"types": "./dist/packages.d.ts",
+			"default": "./dist/packages.js"
+		},
 		"./helpers": {
 			"types": "./dist/helpers.d.ts",
 			"default": "./dist/helpers.js"

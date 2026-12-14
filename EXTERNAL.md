@@ -99,6 +99,13 @@ so concurrent packages keep separate conversations.
 
 ## Writing shards
 
+Repository tools can import `loadGroup(path)` and `packageJobs(directory, ids?)` from
+`anthelion/packages` to load a validated group or discover packages with the CLI's selection rules.
+
+Use `Anthelion.isStateMatching({ packageIdentifier, state })` before expensive discovery work.
+It respects dry runs and accepts `ignoreQuotes: true` for ETags. The GitHub helpers include
+`Anthelion.getLatestFileCommit` and `Anthelion.getLatestReleaseFromRedirect`.
+
 The CLI provides `defineShard` and the `Anthelion` helpers before loading any shard.
 Bun loads the files directly. Type-check definitions before running the CLI.
 For editor completion and type checking, add `anthelion/globals` to the existing

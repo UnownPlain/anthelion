@@ -206,3 +206,12 @@ test('concurrent state commits preserve each update when another writer advances
 		'version-state/Test.C': 'C',
 	});
 });
+
+test('external tools can load groups with the same definitions as the runner', async () => {
+	const { loadGroup, packageJobs } = await import('@/packages');
+	const members = await loadGroup('shards/Google.AndroidStudio.Group.ts');
+	const jobs = await packageJobs('shards', ['Google.AndroidStudio.Beta']);
+	expect(jobs).toHaveLength(1);
+	expect(await jobs[0]!.load()).toBe(members['Google.AndroidStudio.Beta']);
+	expect(Anthelion.isStateMatching).toBe((await import('@/helpers')).isStateMatching);
+});

@@ -1,5 +1,5 @@
 import { readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import '@/globals';
@@ -9,10 +9,32 @@ const packageId = /^[^./\\\s]+(?:\.[^./\\\s]+)+$/u;
 
 export type PackageJob = { name: string; load: () => Shard | Promise<Shard> };
 
+function importFile<T>(path: string): Promise<{ default: T }> {
+	return import(pathToFileURL(resolve(path)).href);
+}
+
+function belongsToGroup(id: string, prefix: string) {
+	return id === prefix || id.startsWith(prefix + '.');
+}
+
+export async function loadGroup(path: string): Promise<Record<string, Shard>> {
+	const file = basename(path);
+	const prefix = basename(file, '.Group.ts');
+	const { default: members } = await importFile<Record<string, Shard>>(path);
+	const ids = Object.keys(members);
+	if (!ids.length) {
+		throw new Error(`Empty shard group: ${file}`);
+	}
+	for (const id of ids) {
+		if (!packageId.test(id) || !belongsToGroup(id, prefix)) {
+			throw new Error(`${id} does not belong in ${file}`);
+		}
+	}
+	return members;
+}
+
 export async function packageJobs(directory: string, ids?: Array<string>) {
 	const files = await readdir(directory, { withFileTypes: true });
-	const importFile = <T>(file: string): Promise<{ default: T }> =>
-		import(pathToFileURL(resolve(directory, file)).href);
 	const selected = ids && new Set(ids.flatMap((id) => [id, id + '.Font']));
 	const jobs = new Map<string, PackageJob>();
 	function add(name: string, load: PackageJob['load']) {
@@ -31,24 +53,17 @@ export async function packageJobs(directory: string, ids?: Array<string>) {
 		const whole = !selected || selected.has(name);
 		if (!name.endsWith('.Group')) {
 			if (whole) {
-				add(name, async () => (await importFile<Shard>(file)).default);
+				add(name, async () => (await importFile<Shard>(resolve(directory, file))).default);
 			}
 			continue;
 		}
 
 		const prefix = name.slice(0, -'.Group'.length);
-		const belongs = (id: string) => id === prefix || id.startsWith(prefix + '.');
-		if (!whole && !ids?.some(belongs)) {
+		if (!whole && !ids?.some((id) => belongsToGroup(id, prefix))) {
 			continue;
 		}
-		const entries = Object.entries((await importFile<Record<string, Shard>>(file)).default);
-		if (!entries.length) {
-			throw new Error(`Empty shard group: ${file}`);
-		}
-		for (const [id, definition] of entries) {
-			if (!packageId.test(id) || !belongs(id)) {
-				throw new Error(`${id} does not belong in ${file}`);
-			}
+		const members = await loadGroup(resolve(directory, file));
+		for (const [id, definition] of Object.entries(members)) {
 			if (whole || selected?.has(id)) {
 				add(id, () => definition);
 			}

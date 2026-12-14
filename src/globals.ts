@@ -3,8 +3,20 @@ import ky from 'ky';
 import { z } from 'zod';
 
 import { config, github, komac } from '@/config';
-import { getLatestRelease, getReleaseByTag } from '@/github';
-import { compareVersions, getPath, htmlRegex, match, parseString } from '@/helpers';
+import {
+	getLatestFileCommit,
+	getLatestRelease,
+	getLatestReleaseFromRedirect,
+	getReleaseByTag,
+} from '@/github';
+import {
+	compareVersions,
+	getPath,
+	htmlRegex,
+	isStateMatching,
+	match,
+	parseString,
+} from '@/helpers';
 import { defineShard } from '@/schema/shard';
 import type { pageMatch } from '@/strategies';
 
@@ -14,10 +26,13 @@ const helpers = Object.freeze({
 	compareVersions,
 	getPath,
 	htmlRegex,
+	isStateMatching,
 	match,
 	parseString,
 	github,
+	getLatestFileCommit,
 	getLatestRelease,
+	getLatestReleaseFromRedirect,
 	getReleaseByTag,
 	komac,
 	targetRepository: config.github.targetRepository,

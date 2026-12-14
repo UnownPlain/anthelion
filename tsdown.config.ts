@@ -9,6 +9,7 @@ export default defineConfig([
 			globals: 'src/globals.ts',
 			github: 'src/github.ts',
 			helpers: 'src/helpers.ts',
+			packages: 'src/packages.ts',
 			strategies: 'src/strategies.ts',
 			'schema/release-notes': 'src/schema/release-notes.ts',
 		},
