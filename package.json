@@ -71,7 +71,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@cloudflare/oxlint-config": "0.2.0",
+		"@cloudflare/oxlint-config": "0.3.0",
 		"@types/node": "26.6.12",
 		"oxfmt": "0.82.0",
 		"oxlint": "1.97.0",
