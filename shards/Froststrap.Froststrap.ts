@@ -5,6 +5,6 @@ export default defineShard({
 		repo: 'Froststrap',
 	},
 	urls: [
-		'https://github.com/Froststrap/Froststrap/releases/download/v{version}/Froststrap-windows-x64.msi',
+		'https://github.com/Froststrap/Froststrap/releases/download/v{version}/froststrap-windows-x86_64.msi',
 	],
 });
