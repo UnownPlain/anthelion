@@ -7,4 +7,5 @@ export default defineShard({
 	urls: [
 		'https://github.com/d2lang/d2/releases/download/v{version}/d2-v{version}-windows-amd64.msi',
 	],
+	ignoreOtherPrs: true,
 });
