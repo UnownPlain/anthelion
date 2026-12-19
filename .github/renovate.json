@@ -17,6 +17,11 @@
 			"minimumReleaseAge": "3 days"
 		},
 		{
+			"matchManagers": ["mise"],
+			"matchPackageNames": ["openai/codex"],
+			"extractVersion": "^rust-v(?<version>.+)$"
+		},
+		{
 			"matchPackageNames": ["mise"],
 			"minimumReleaseAge": "3 days"
 		},
