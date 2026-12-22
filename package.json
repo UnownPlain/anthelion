@@ -75,7 +75,7 @@
 		"@types/node": "26.6.12",
 		"oxfmt": "0.83.0",
 		"oxlint": "1.98.0",
-		"tsdown": "0.23.10",
+		"tsdown": "0.23.11",
 		"tsrs": "7.1.0",
 		"vitest": "5.1.2",
 		"zod-compiler": "2.0.14"
