@@ -1,5 +1,5 @@
 [tools]
-bun = "1.4.5"
+bun = "1.5.0"
 codex = "0.178.0"
 zizmor = "1.33.1"
 arbitre = "3.1.0"
