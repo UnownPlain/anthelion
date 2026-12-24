@@ -59,7 +59,7 @@
 		"lint": "bun --bun oxlint --type-check --type-aware"
 	},
 	"dependencies": {
-		"@rcompat/fs": "0.45.0",
+		"@rcompat/fs": "0.46.0",
 		"@unownplain/anthelion-komac": "0.0.93",
 		"ai": "7.1.10",
 		"ai-sdk-provider-codex-cli": "2.4.0",
