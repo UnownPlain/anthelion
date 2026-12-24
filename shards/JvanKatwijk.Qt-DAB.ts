@@ -21,5 +21,10 @@ export default defineShard({
 		}
 		return latest;
 	},
-	urls: ['browser_download_url'],
+	urls: [
+		{
+			url: 'browser_download_url',
+			overrides: { Architecture: 'x64' },
+		},
+	],
 });
