@@ -6,7 +6,7 @@
       "name": "anthelion",
       "dependencies": {
         "@rcompat/fs": "0.46.0",
-        "@unownplain/anthelion-komac": "0.0.93",
+        "@unownplain/anthelion-komac": "0.0.94",
         "ai": "7.1.10",
         "ai-sdk-provider-codex-cli": "2.4.0",
         "ansis": "4.6.0",
@@ -258,23 +258,23 @@
 
     "@types/node": ["@types/node@26.6.12", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg=="],
 
-    "@unownplain/anthelion-komac": ["@unownplain/anthelion-komac@0.0.93", "", { "optionalDependencies": { "@unownplain/anthelion-komac-darwin-arm64": "0.0.93", "@unownplain/anthelion-komac-darwin-x64": "0.0.93", "@unownplain/anthelion-komac-linux-arm64-gnu": "0.0.93", "@unownplain/anthelion-komac-linux-arm64-musl": "0.0.93", "@unownplain/anthelion-komac-linux-x64-gnu": "0.0.93", "@unownplain/anthelion-komac-linux-x64-musl": "0.0.93", "@unownplain/anthelion-komac-win32-arm64-msvc": "0.0.93", "@unownplain/anthelion-komac-win32-x64-msvc": "0.0.93" } }, "sha512-+Y3GgVzOUeaeCNPGCwxPEuava8jYulIHGt8H860CRVZhNZBndn0er7be9tYLhOkBQdPe+1nqtnt1sqaruOnmQw=="],
+    "@unownplain/anthelion-komac": ["@unownplain/anthelion-komac@0.0.94", "", { "optionalDependencies": { "@unownplain/anthelion-komac-darwin-arm64": "0.0.94", "@unownplain/anthelion-komac-darwin-x64": "0.0.94", "@unownplain/anthelion-komac-linux-arm64-gnu": "0.0.94", "@unownplain/anthelion-komac-linux-arm64-musl": "0.0.94", "@unownplain/anthelion-komac-linux-x64-gnu": "0.0.94", "@unownplain/anthelion-komac-linux-x64-musl": "0.0.94", "@unownplain/anthelion-komac-win32-arm64-msvc": "0.0.94", "@unownplain/anthelion-komac-win32-x64-msvc": "0.0.94" } }, "sha512-YwAlY57nJ+7OkRPXzm2uz9WSHsQSaU+cz9/lCWV80h6gonEokIXT3XAWvG1TdMsBADhB6TvWtPtXNTOXTfTPcw=="],
 
-    "@unownplain/anthelion-komac-darwin-arm64": ["@unownplain/anthelion-komac-darwin-arm64@0.0.93", "", { "os": "darwin", "cpu": "arm64" }, "sha512-1Uv539yJWwJwRKeCCGaN8QaXLkGXJwPTiWgGGwnKhNG5ZfUiFknm2Ua8ams3jwuoxXTFRhgd65gml8Rc5gLspw=="],
+    "@unownplain/anthelion-komac-darwin-arm64": ["@unownplain/anthelion-komac-darwin-arm64@0.0.94", "", { "os": "darwin", "cpu": "arm64" }, "sha512-niHuyOrQRwO/h1ac5my1/X78UWo/DGWcTx60/cB5Qt5YMYWnPoOLqifh0zAMSkti6tlx9nQ+Sycg3I6ObzgtyQ=="],
 
-    "@unownplain/anthelion-komac-darwin-x64": ["@unownplain/anthelion-komac-darwin-x64@0.0.93", "", { "os": "darwin", "cpu": "x64" }, "sha512-Y49d1HUX73Wwd7apwYZJG66beoAUhmAODDG+mjLiM9nZmMuWP/QUouURXN/VQVNAL6vMxlc0v3uhOuBHdpmrbQ=="],
+    "@unownplain/anthelion-komac-darwin-x64": ["@unownplain/anthelion-komac-darwin-x64@0.0.94", "", { "os": "darwin", "cpu": "x64" }, "sha512-lVJ0v5c6mNFe1iTsPdG3b8nqrpoD5ZDQR3QzlMlRoYLpFKqXbo/v0ms6tWYKNmtA3tqQ1ZJFojVnV0sxCihBFw=="],
 
-    "@unownplain/anthelion-komac-linux-arm64-gnu": ["@unownplain/anthelion-komac-linux-arm64-gnu@0.0.93", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-sfEvcT5/rmhHHUJgKOhPu4BrfG09ASAhr1ovxge+1KKRjMJ82ELi8y4xysL8rcHLcpnwKrCKNPqSWBCB/ea0Ug=="],
+    "@unownplain/anthelion-komac-linux-arm64-gnu": ["@unownplain/anthelion-komac-linux-arm64-gnu@0.0.94", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-JnUi/zoss5vvN4Bk5ogr6nNlkidvVwqjmFPuB2nGRReI/ZXL8ei7+zLZ0quO41zRZEAXc5DyUb3ZZvqZn2kPYg=="],
 
-    "@unownplain/anthelion-komac-linux-arm64-musl": ["@unownplain/anthelion-komac-linux-arm64-musl@0.0.93", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-pYpSXRSdl9VlKMzKv6DIfp6e7jJxkwkDrIPxJlNtP5C2vabGaOIAI0ZKpEg6qUf0HbkJeq0vVrzzz7JiH3gpww=="],
+    "@unownplain/anthelion-komac-linux-arm64-musl": ["@unownplain/anthelion-komac-linux-arm64-musl@0.0.94", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-+QwOmfWhlJi4ym8aasAKlepBedrrqjLB77IVZq9WQQpyXqGgehWfQ6EFBdCeVVTPnJq8x+/ylfIQZcwFq2DEvw=="],
 
-    "@unownplain/anthelion-komac-linux-x64-gnu": ["@unownplain/anthelion-komac-linux-x64-gnu@0.0.93", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-MAgnnOpYOGYbqiln1SVU2a0UoHlP2wtx/PuOY1vD7IHQUggEOQjJxy4t/WT/365/GAfSfmZpw+M/h+FfXdc5fQ=="],
+    "@unownplain/anthelion-komac-linux-x64-gnu": ["@unownplain/anthelion-komac-linux-x64-gnu@0.0.94", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-j9+zvWf5PQ+J7of5nUhU7Mjt+Pke93FT4NoHBa8VqmYoTXNsVmaTaansalGtZGOUZB9kvETtvgNndoYu9gXWqw=="],
 
-    "@unownplain/anthelion-komac-linux-x64-musl": ["@unownplain/anthelion-komac-linux-x64-musl@0.0.93", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-RPKOy4eMj52eaH1J5cpuIwoKG+Ec+SaKAP0NQnMGjsVciQioH0Fbb8eZVmUe1rzeN1QQ08lZMLR1d8NJtd+NnA=="],
+    "@unownplain/anthelion-komac-linux-x64-musl": ["@unownplain/anthelion-komac-linux-x64-musl@0.0.94", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-/DfR61ynEgzpszQ3fEHlkiIh9fWdWZsr2L0b031Wswhz0ifdthNumq5Zh9eCJUeSAhjn39zdk3wUzObF4K6JAg=="],
 
-    "@unownplain/anthelion-komac-win32-arm64-msvc": ["@unownplain/anthelion-komac-win32-arm64-msvc@0.0.93", "", { "os": "win32", "cpu": "arm64" }, "sha512-Nlwnf/kHz4EhJ0GRll6z70rwL0ot0hZPKAOoE6KgVAJr5SC3UQNLn87gOFPPkGnvGusqNBnhuGCwTD6lm/DAVg=="],
+    "@unownplain/anthelion-komac-win32-arm64-msvc": ["@unownplain/anthelion-komac-win32-arm64-msvc@0.0.94", "", { "os": "win32", "cpu": "arm64" }, "sha512-dTTvs0ZtB++Zl4nSn+fMw27yjzT1jBm2oUtnfPAozXbkG9dcflha+tNPToSAaDt3A1CZJFVxnTCLjGYvaVGxZA=="],
 
-    "@unownplain/anthelion-komac-win32-x64-msvc": ["@unownplain/anthelion-komac-win32-x64-msvc@0.0.93", "", { "os": "win32", "cpu": "x64" }, "sha512-Jte8hHSiAC6uYjN5QDtZGROBuc8IpEfzu7eJXynDdDe1k0gS7I3cKkE3W+oyQ7I6KAKlHfq1JMC/Gf01SWY3Lg=="],
+    "@unownplain/anthelion-komac-win32-x64-msvc": ["@unownplain/anthelion-komac-win32-x64-msvc@0.0.94", "", { "os": "win32", "cpu": "x64" }, "sha512-EGHitplsuL76mWTABdw5sEX44hE6NY2VgdR/6GmzHdTXC6Ggs5/Wi8m2ukroyPNCYV1jxhXuE/bI1DD2cMTPfA=="],
 
     "@vercel/cli-config": ["@vercel/cli-config@0.6.1", "", { "dependencies": { "xdg-app-paths": "5.1.0", "zod": "^4.6.6" } }, "sha512-2hW9CjHi0Ry+94F6BKIqVJg3s5X9Pe80AOHns3lNHaM3R/GLh5xVsOi0sY2uo97Vd6F50OmKaYKYt12BdMF5Ww=="],
 
