@@ -60,7 +60,7 @@
 	},
 	"dependencies": {
 		"@rcompat/fs": "0.46.0",
-		"@unownplain/anthelion-komac": "0.0.94",
+		"@unownplain/anthelion-komac": "0.0.95",
 		"ai": "7.1.10",
 		"ai-sdk-provider-codex-cli": "2.4.0",
 		"ansis": "4.6.0",
