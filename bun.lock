@@ -5,7 +5,7 @@
     "": {
       "name": "anthelion",
       "dependencies": {
-        "@rcompat/fs": "0.46.0",
+        "@rcompat/fs": "0.47.0",
         "@unownplain/anthelion-komac": "0.0.95",
         "ai": "7.1.10",
         "ai-sdk-provider-codex-cli": "2.4.0",
@@ -184,15 +184,15 @@
 
     "@quansync/fs": ["@quansync/fs@1.1.0", "", { "dependencies": { "quansync": "^1.0.0" } }, "sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg=="],
 
-    "@rcompat/assert": ["@rcompat/assert@0.18.0", "", { "dependencies": { "@rcompat/error": "^0.13.0", "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.21.0" } }, "sha512-sE1IfJIKr28QoUv/3yivRdZ2kRYnLUIj094rM2KlcI+gCcZgZRQQ7t3yJ1R8d3VB6TLW+45GA8MnB+6tAupu1g=="],
+    "@rcompat/assert": ["@rcompat/assert@0.19.0", "", { "dependencies": { "@rcompat/error": "^0.14.0", "@rcompat/is": "^0.15.0", "@rcompat/type": "^0.21.0" } }, "sha512-OrZz2WIStEioyUx7z9sFeXvcGKzqJ2X1SyDjvRAKCEI/bbYk0WEEKULVNnjth1RqKwqIQKvFS2UDyZgl4XmyCA=="],
 
-    "@rcompat/dict": ["@rcompat/dict@0.15.0", "", { "dependencies": { "@rcompat/assert": "^0.18.0", "@rcompat/is": "^0.14.0" } }, "sha512-O0OiK4Y1U0dzYsEC1svyXBEDm9VceCwUdvBU8P+X+dGNbc34LyRMMJWhiYSvMjBKVPaOrgFLbz/PLvay3ua2+Q=="],
+    "@rcompat/dict": ["@rcompat/dict@0.16.0", "", { "dependencies": { "@rcompat/assert": "^0.19.0", "@rcompat/is": "^0.15.0" } }, "sha512-y9dqdvJim+w6ZArDlr1zdugt9Sz825DfvVaBin3WbJy4Q6n/I3zRrThc1Z40mlXDOdaFDAoqR+vaxJ2rz1QZNw=="],
 
-    "@rcompat/error": ["@rcompat/error@0.13.0", "", { "dependencies": { "@rcompat/is": "^0.14.0", "@rcompat/type": "^0.21.0" } }, "sha512-n0j6OrGLtKPyuLA+vqhAvpnjt/mCpN3ywrJ+yuW6eeInKmwNM9LtPRzECsW5xPugJOdv+J3n1/TicY8zd73ceQ=="],
+    "@rcompat/error": ["@rcompat/error@0.14.0", "", { "dependencies": { "@rcompat/is": "^0.15.0", "@rcompat/type": "^0.21.0" } }, "sha512-AiVYskAuoSOD2E2cq3koLs8iIBmqI2/rPe2q7AHVZ5WMzkdAxN3OJzmhcjw7rJnZKE6ibUKLGhOFfnGqtr2Wkw=="],
 
-    "@rcompat/fs": ["@rcompat/fs@0.46.0", "", { "dependencies": { "@rcompat/assert": "^0.18.0", "@rcompat/dict": "^0.15.0", "@rcompat/error": "^0.13.0", "@rcompat/is": "^0.14.0" } }, "sha512-Mtwxvr7HfL3vcaXc83qkXR+iFm/TVRUs+Y7n+LkcbGyYDzi5+giL14Qmo6CRrazCKJ8IxCeqEuNh+YU9TAh3RQ=="],
+    "@rcompat/fs": ["@rcompat/fs@0.47.0", "", { "dependencies": { "@rcompat/assert": "^0.19.0", "@rcompat/dict": "^0.16.0", "@rcompat/error": "^0.14.0", "@rcompat/is": "^0.15.0" } }, "sha512-l+CCHLGJdIrzKrQR4lDNrDVb/28x7NN50ePf0ap5K8Fwf6zBWfwqAl8g0T41uP/up/2TlmHD2669yJf5yS77Vw=="],
 
-    "@rcompat/is": ["@rcompat/is@0.14.0", "", {}, "sha512-vBXpGDVjWZ03NCPUBdF1jQz0jdxDQ0tAR/mw3gC7DHNxBK7yNyxoEjSNhveCWV7ViUUyi3ltGPzgl5qAY+vPgQ=="],
+    "@rcompat/is": ["@rcompat/is@0.15.0", "", {}, "sha512-m7OGQq+HuwzzqrzPBgkG3NAaxGNK5i4G7G6XPL6kXzgWJf9055oIUacAr9nBqRFiDbASxAZSUdHceBe6dkWFFg=="],
 
     "@rcompat/type": ["@rcompat/type@0.21.0", "", {}, "sha512-hWbtenWzDGos/Mc+qr1dBq2DHgjFK+gxyRTCRxGbOh6XhqF5nYFB+HnsoR218MM0h81PKOcp3tXMu6gL94VaPw=="],
 
