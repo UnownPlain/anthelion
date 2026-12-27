@@ -5,7 +5,7 @@
     "": {
       "name": "anthelion",
       "dependencies": {
-        "@rcompat/fs": "0.47.0",
+        "@rcompat/fs": "0.48.0",
         "@unownplain/anthelion-komac": "0.0.95",
         "ai": "7.1.10",
         "ai-sdk-provider-codex-cli": "2.4.0",
@@ -190,7 +190,7 @@
 
     "@rcompat/error": ["@rcompat/error@0.14.0", "", { "dependencies": { "@rcompat/is": "^0.15.0", "@rcompat/type": "^0.21.0" } }, "sha512-AiVYskAuoSOD2E2cq3koLs8iIBmqI2/rPe2q7AHVZ5WMzkdAxN3OJzmhcjw7rJnZKE6ibUKLGhOFfnGqtr2Wkw=="],
 
-    "@rcompat/fs": ["@rcompat/fs@0.47.0", "", { "dependencies": { "@rcompat/assert": "^0.19.0", "@rcompat/dict": "^0.16.0", "@rcompat/error": "^0.14.0", "@rcompat/is": "^0.15.0" } }, "sha512-l+CCHLGJdIrzKrQR4lDNrDVb/28x7NN50ePf0ap5K8Fwf6zBWfwqAl8g0T41uP/up/2TlmHD2669yJf5yS77Vw=="],
+    "@rcompat/fs": ["@rcompat/fs@0.48.0", "", { "dependencies": { "@rcompat/assert": "^0.19.0", "@rcompat/dict": "^0.16.0", "@rcompat/error": "^0.14.0", "@rcompat/is": "^0.15.0" } }, "sha512-B5G8xsVC9UCqkIceapMIf9D+5Qp9/cUpdOvf+3VLmPtORgVUrkbI0LnOw8cepEbFzJNm6W+Y6kseg2QUpYkVPA=="],
 
     "@rcompat/is": ["@rcompat/is@0.15.0", "", {}, "sha512-m7OGQq+HuwzzqrzPBgkG3NAaxGNK5i4G7G6XPL6kXzgWJf9055oIUacAr9nBqRFiDbASxAZSUdHceBe6dkWFFg=="],
 
