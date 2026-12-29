@@ -5,9 +5,7 @@ export default defineShard({
 		repo: 'OpenComic',
 	},
 	urls: [
-		{
-			url: 'https://github.com/ollm/OpenComic/releases/download/v{version}/OpenComic.Setup.{version}.exe',
-			overrides: { Architecture: 'x64' },
-		},
+		'https://github.com/ollm/OpenComic/releases/download/v{version}/OpenComic.Setup.{version}.exe',
+		'https://github.com/ollm/OpenComic/releases/download/v{version}/OpenComic.Setup.{version}.arm64.exe',
 	],
 });
