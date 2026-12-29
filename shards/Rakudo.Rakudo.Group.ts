@@ -1,7 +1,6 @@
 const windowsMsi = (product: 'star' | 'rakudo') => async () => {
 	const releases = await Anthelion.ky(`https://rakudo.org/dl/${product}/`).json<
 		Array<{
-			latest: number;
 			platform: string;
 			format: string;
 			ver: string;
@@ -9,7 +8,9 @@ const windowsMsi = (product: 'star' | 'rakudo') => async () => {
 			url: string;
 		}>
 	>();
-	const data = releases.find((r) => r.latest === 1 && r.platform === 'win' && r.format === 'msi');
+	const [data] = releases
+		.filter((r) => r.platform === 'win' && r.format === 'msi')
+		.sort((a, b) => Anthelion.compareVersions(b.ver, a.ver) || b.build_rev - a.build_rev);
 	if (!data) {
 		throw new Error('No Windows MSI');
 	}
