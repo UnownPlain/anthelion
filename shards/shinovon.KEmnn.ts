@@ -5,6 +5,6 @@ export default defineShard({
 		repo: 'KEmulator',
 	},
 	urls: [
-		'https://github.com/shinovon/KEmulator/releases/download/v{version}/kemnnmod.v{version}.nojre.zip',
+		'https://github.com/shinovon/KEmulator/releases/download/v{version}/kemnnmod.v{version}.zip',
 	],
 });
