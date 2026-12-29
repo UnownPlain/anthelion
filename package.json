@@ -63,7 +63,7 @@
 		"@unownplain/anthelion-komac": "0.0.95",
 		"ai": "7.1.20",
 		"ai-sdk-provider-codex-cli": "2.4.0",
-		"ansis": "4.6.0",
+		"ansis": "4.6.1",
 		"es-toolkit": "1.54.0",
 		"ky": "2.3.0",
 		"octokit": "5.0.7",
