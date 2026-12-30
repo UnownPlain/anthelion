@@ -1,8 +1,6 @@
 name: Fork Maintenance
 
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
 
 concurrency:
