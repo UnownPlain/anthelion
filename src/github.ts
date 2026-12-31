@@ -1,6 +1,5 @@
 import { extname } from 'node:path';
 
-import { delay } from 'es-toolkit/promise/delay';
 import ky from 'ky';
 
 import { config, github } from '@/config';
@@ -203,13 +202,15 @@ export async function getRepositoryHeadSha() {
 	return data.sha;
 }
 
-export async function closeAllButMostRecentPR(packageIdentifier: string) {
+export async function closeOlderPRs(packageIdentifier: string, newPrUrl: string, version?: string) {
 	if (config.dryRun) {
 		return;
 	}
 
-	// Wait for GitHub API to update
-	await delay(10_000);
+	const newNumber = Number(new URL(newPrUrl).pathname.split('/').at(-1));
+	if (!Number.isSafeInteger(newNumber) || newNumber <= 0) {
+		throw new Error('Invalid pull request URL');
+	}
 
 	const { owner, repo } = config.github.targetRepository;
 	const { viewer } = await github.graphql<{ viewer: { login: string } }>(`
@@ -220,11 +221,19 @@ export async function closeAllButMostRecentPR(packageIdentifier: string) {
 		}
 	`);
 
-	const prSearch = await github.rest.search.issuesAndPullRequests({
-		q: `${packageIdentifier} in:title is:pr author:${viewer.login} is:open repo:${owner}/${repo} sort:created-desc`,
+	const search = version ? `"${packageIdentifier} version ${version}"` : packageIdentifier;
+	const prs = await github.paginate(github.rest.search.issuesAndPullRequests, {
+		per_page: 100,
+		q: `${search} in:title is:pr author:${viewer.login} is:open repo:${owner}/${repo} sort:created-desc`,
 	});
 
-	for (const pr of prSearch.data.items.slice(1)) {
+	for (const pr of prs) {
+		if (
+			pr.number >= newNumber ||
+			(version && !pr.title.endsWith(`: ${packageIdentifier} version ${version}`))
+		) {
+			continue;
+		}
 		await github.rest.pulls.update({
 			owner,
 			repo,

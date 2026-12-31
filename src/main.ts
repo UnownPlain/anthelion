@@ -4,7 +4,7 @@ import { limitAsync } from 'es-toolkit/promise/limitAsync';
 
 import { config, komac } from '@/config';
 import { installFetchCache } from '@/fetch-cache';
-import { closeAllButMostRecentPR } from '@/github';
+import { closeOlderPRs } from '@/github';
 import {
 	checkVersionInRepo,
 	getShardTarget,
@@ -67,7 +67,7 @@ async function executePackage({ name, load }: PackageJob) {
 			packageIdentifier,
 			version: shard.version,
 			installers: resolvedInstallers,
-			replace: replace ? { target: 'latest' } : undefined,
+			replace: replace === true ? { target: 'latest' } : undefined,
 			releaseNotes,
 			packageKind: font ? 'font' : 'auto',
 			mode: config.dryRun ? 'generate' : 'submit',
@@ -75,8 +75,12 @@ async function executePackage({ name, load }: PackageJob) {
 
 		logger.logUpdateResult(updateResult);
 
-		if (replace) {
-			await closeAllButMostRecentPR(packageIdentifier);
+		if (replace && updateResult.pullRequest) {
+			await closeOlderPRs(
+				packageIdentifier,
+				updateResult.pullRequest.url,
+				replace === 'same-version' ? updateResult.package.version : undefined,
+			);
 		}
 
 		if (shard.state) {

@@ -112,7 +112,10 @@ export async function resolveShard(shard: Shard) {
 	return {
 		version: typeof selection === 'string' ? selection : selection.source,
 		packageVersion,
-		versionToCheck: !shard.skipPrCheck && typeof selection === 'string' ? selection : undefined,
+		versionToCheck:
+			!shard.skipPrCheck && shard.replace !== 'same-version' && typeof selection === 'string'
+				? selection
+				: undefined,
 		state: shard.state ? await resolveState(shard.state, values) : undefined,
 		async installers() {
 			const sources =
