@@ -66,7 +66,10 @@ async function discover(shard: Exclude<Shard, { strategy: 'static' }>): Promise<
 }
 
 const stateToken = z.string().min(1);
-const replaceSchema = z.boolean();
+const replaceSchema = z.union([
+	z.boolean(),
+	z.object({ replaceLatest: z.boolean(), versionPrefix: z.string().min(1) }),
+]);
 
 async function resolveState(
 	state: NonNullable<Shard['state']>,

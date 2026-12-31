@@ -202,7 +202,12 @@ export async function getRepositoryHeadSha() {
 	return data.sha;
 }
 
-export async function closeOlderPRs(packageIdentifier: string, newPrUrl: string, version?: string) {
+export async function closeOlderPRs(
+	packageIdentifier: string,
+	newPrUrl: string,
+	version?: string,
+	versionPrefix?: string,
+) {
 	if (config.dryRun) {
 		return;
 	}
@@ -230,7 +235,9 @@ export async function closeOlderPRs(packageIdentifier: string, newPrUrl: string,
 	for (const pr of prs) {
 		if (
 			pr.number >= newNumber ||
-			(version && !pr.title.endsWith(`: ${packageIdentifier} version ${version}`))
+			(version && !pr.title.endsWith(`: ${packageIdentifier} version ${version}`)) ||
+			(versionPrefix &&
+				!pr.title.split(`: ${packageIdentifier} version `)[1]?.startsWith(versionPrefix))
 		) {
 			continue;
 		}

@@ -43,6 +43,8 @@ export default defineShard({
 			.sort(Anthelion.compareVersions)
 			.at(-1);
 
-		return latestVersion?.startsWith(`${release.version}.`) ?? false;
+		// GitHub reuses the asset URLs across four-part builds of this release.
+		const versionPrefix = `${release.version}.`;
+		return { replaceLatest: latestVersion?.startsWith(versionPrefix) ?? false, versionPrefix };
 	},
 });

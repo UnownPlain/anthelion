@@ -63,11 +63,12 @@ async function executePackage({ name, load }: PackageJob) {
 			shard.releaseNotes(packageIdentifier, installerUrls),
 			shard.replace(),
 		]);
+		const replaceLatest = typeof replace === 'object' ? replace.replaceLatest : replace;
 		const updateResult = await komac.updatePackage({
 			packageIdentifier,
 			version: shard.version,
 			installers: resolvedInstallers,
-			replace: replace === true ? { target: 'latest' } : undefined,
+			replace: replaceLatest === true ? { target: 'latest' } : undefined,
 			releaseNotes,
 			packageKind: font ? 'font' : 'auto',
 			mode: config.dryRun ? 'generate' : 'submit',
@@ -80,6 +81,7 @@ async function executePackage({ name, load }: PackageJob) {
 				packageIdentifier,
 				updateResult.pullRequest.url,
 				replace === 'same-version' ? updateResult.package.version : undefined,
+				typeof replace === 'object' ? replace.versionPrefix : undefined,
 			);
 		}
 

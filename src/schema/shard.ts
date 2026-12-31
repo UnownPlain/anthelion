@@ -126,7 +126,10 @@ type Fields<C, N, Later = C & { packageVersion: string }> = {
 	version?: Version | Callback<C, Version>;
 	versionRemove?: string;
 	state?: State | Callback<Later, string>;
-	replace?: boolean | 'same-version' | Callback<Later, boolean>;
+	replace?:
+		| boolean
+		| 'same-version'
+		| Callback<Later, boolean | { replaceLatest: boolean; versionPrefix: string }>;
 	skipPrCheck?: boolean;
 	ignoreOtherPrs?: boolean;
 	releaseNotes?: N | Callback<Later, N | z.input<typeof resolvedNotes>>;
