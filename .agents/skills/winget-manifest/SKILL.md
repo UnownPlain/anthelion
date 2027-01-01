@@ -1,12 +1,21 @@
 ---
 name: winget-manifest
-description: Create, review, edit, or submit WinGet manifests for applications and fonts using ath.
+description: Create, review, edit, rebase, amend or submit WinGet manifests / PRs for applications and fonts.
 ---
 
 # WinGet manifests
 
 Work in a dedicated temporary directory under `/tmp` for generation, editing, review,
 validation and submission. Copy existing manifests there before editing.
+
+## Repository access
+
+- Never use the Git CLI to interact with `microsoft/winget-pkgs` or its forks,
+  even for read-only operations or when a local clone exists.
+- For other repositories, use the Git CLI if a local clone already exists.
+- When using GitHub APIs to create commits or edit repository trees in any
+  repository, use GitHub GraphQL exclusively. Never use the GitHub REST API
+  for these operations.
 
 ## Prepare metadata
 
@@ -196,5 +205,4 @@ For authorized edits to an open winget-pkgs PR, amend the head through GitHub Gr
 Record the head SHA and parent. Create a temporary ref at the parent and build the
 replacement commit there, preserving all other changes from the original head.
 Recheck the PR head immediately before force-updating its branch. Stop if it changed.
-Verify the new head and clean up the temporary ref. For other repositories, use Git
-when a local clone is available.
+Verify the new head and clean up the temporary ref.
