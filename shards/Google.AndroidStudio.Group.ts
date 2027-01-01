@@ -1,5 +1,6 @@
 function androidStudio(channel: 'Release' | 'RC' | 'Canary') {
 	return defineShard({
+		ignoreOtherPrs: true,
 		strategy: async () => {
 			const releases = await Anthelion.ky('https://jb.gg/android-studio-releases-list.json').json<{
 				content: {
@@ -18,7 +19,7 @@ function androidStudio(channel: 'Release' | 'RC' | 'Canary') {
 				url: 'link',
 				overrides: {
 					Architecture: 'x64',
-					...(channel !== 'Release' && { AppsAndFeaturesEntries: [] }),
+					...(channel !== 'Release' && { AppsAndFeaturesEntries: [], ProductCode: null }),
 				},
 			},
 		],

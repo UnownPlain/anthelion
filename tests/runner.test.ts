@@ -79,7 +79,12 @@ test('Android Studio shares the feed and generates each available channel once w
 			packageIdentifier: 'Google.AndroidStudio.Beta',
 			version: '2.0',
 			mode: 'generate',
-			installers: [{ url: beta, overrides: { Architecture: 'x64', AppsAndFeaturesEntries: [] } }],
+			installers: [
+				{
+					url: beta,
+					overrides: { Architecture: 'x64', AppsAndFeaturesEntries: [], ProductCode: null },
+				},
+			],
 		},
 	]);
 });
